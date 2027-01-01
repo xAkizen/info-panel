@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOST // PANNEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#65ff9a;--green2:#20c96b;--dim:#39865b;--bg:#030705;
+  --panel:rgba(5,17,11,.88);--line:rgba(91,255,151,.22);
+  --muted:#668575;--white:#d9f5e4;--red:#ff6b6b;--amber:#ffd166;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--white);background:#020503;font-family:'Rajdhani',sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linear-gradient(rgba(91,255,151,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(91,255,151,.04) 1px,transparent 1px);background-size:40px 40px;animation:gridMove 20s linear infinite;pointer-events:none}
+.bg{position:fixed;inset:0;z-index:-5;background:radial-gradient(ellipse at center,rgba(0,30,13,.18),#020503 75%),url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:.34;animation:bgBreath 5s ease-in-out infinite}
+.bg-glitch{position:fixed;inset:0;z-index:-4;pointer-events:none;background:url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:0;filter:sepia(1) saturate(5) hue-rotate(75deg);animation:glitch 2.4s infinite steps(1);mix-blend-mode:screen}
+.bg-glitch::before,.bg-glitch::after{content:"";position:absolute;inset:0;background:inherit;background-size:inherit;background-position:inherit;background-repeat:inherit;opacity:0}
+.bg-glitch::before{filter:sepia(1) saturate(6) hue-rotate(-40deg);animation:glitchR 1.9s infinite steps(1);transform:translateX(-4px)}
+.bg-glitch::after{filter:sepia(1) saturate(6) hue-rotate(160deg);animation:glitchB 2.3s infinite steps(1);transform:translateX(4px)}
+.scanlines{position:fixed;inset:0;z-index:-3;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(80,255,140,.035) 4px)}
+.scanner{position:fixed;z-index:-2;left:0;right:0;top:-20%;height:130px;pointer-events:none;background:linear-gradient(transparent,rgba(40,255,120,.045),rgba(40,255,120,.11),transparent);animation:scan 5s linear infinite}
+.noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(100,255,150,.3) .5px,transparent .5px);background-size:5px 5px;animation:noiseShift .35s steps(2) infinite}
+@keyframes bgBreath{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.43;transform:scale(1.025)}}
+@keyframes glitch{0%,80%,100%{opacity:0;transform:translate(0,0) skewX(0)}81%{opacity:.45;transform:translate(6px,-2px) skewX(2deg)}83%{opacity:.28;transform:translate(-5px,2px) skewX(-1.5deg)}85%{opacity:.5;transform:translate(3px,1px) skewX(1deg)}87%{opacity:.2;transform:translate(-2px,-1px) skewX(0)}89%{opacity:.4;transform:translate(4px,0) skewX(-2deg)}}
+@keyframes glitchR{0%,70%,100%{opacity:0}72%{opacity:.55;transform:translateX(-6px)}74%{opacity:.35;transform:translateX(-3px)}77%{opacity:.5;transform:translateX(-7px)}80%{opacity:0}}
+@keyframes glitchB{0%,60%,100%{opacity:0}63%{opacity:.55;transform:translateX(6px)}65%{opacity:.32;transform:translateX(3px)}68%{opacity:.48;transform:translateX(7px)}72%{opacity:0}}
+@keyframes scan{from{transform:translateY(-20vh)}to{transform:translateY(120vh)}}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes noiseShift{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(2px,2px)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes borderPulse{0%,100%{border-color:rgba(91,255,151,.22)}50%{border-color:rgba(91,255,151,.55)}}
+@keyframes barMove{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes eqBounce{0%,100%{height:18%}50%{height:95%}}
+@keyframes brandFlicker{0%,97%,100%{opacity:1}98%{opacity:.6}99%{opacity:.9}}
+@keyframes cardScan{0%{left:-100%}100%{left:100%}}
+@keyframes fieldIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes recordPulse{0%,100%{border-color:var(--green)}50%{border-color:#9fffbc}}
+@keyframes titleGlitch{0%,92%,100%{text-shadow:none;transform:translate(0)}93%{text-shadow:2px 0 #ff6b6b,-2px 0 #65ff9a;transform:translate(-2px,0)}94%{text-shadow:-2px 0 #ff6b6b,2px 0 #65ff9a;transform:translate(2px,0)}95%{text-shadow:none;transform:translate(0)}}
+@keyframes musicGlow{0%,100%{border-color:var(--line);box-shadow:0 0 0 rgba(101,255,154,0)}50%{border-color:var(--green);box-shadow:0 0 20px rgba(101,255,154,.25)}}
+@keyframes countPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes lineExpand{to{width:100%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ripple{to{width:50px;height:50px;opacity:0}}
+@keyframes footerPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes trailFade{to{opacity:0;transform:scale(0)}}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:40px 40px}}
+@keyframes labelGlitch{0%,100%{transform:translate(0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,-1px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes particleFloat{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.8}90%{opacity:.8}100%{transform:translateY(-100vh) translateX(var(--px,0px));opacity:0}}
+@keyframes cardRipple{to{width:300px;height:300px;opacity:0}}
+@keyframes activePulse{0%,100%{box-shadow:inset 3px 0 var(--green),0 0 20px rgba(101,255,154,.3)}50%{box-shadow:inset 3px 0 var(--green),0 0 35px rgba(101,255,154,.5)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+@keyframes cardGlitch{0%,100%{transform:translate(0) skewX(0)}25%{transform:translate(-1px,0) skewX(1deg)}50%{transform:translate(1px,0) skewX(-1deg)}75%{transform:translate(-1px,1px) skewX(0)}}
+@keyframes dividerShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes avatarPulse{0%,100%{box-shadow:0 0 10px var(--green)}50%{box-shadow:0 0 20px var(--green),0 0 30px rgba(101,255,154,.5)}}
+.app{width:min(100%,520px);min-height:100vh;margin:auto;padding:18px 15px 35px}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 1px 14px}
+.brand{font-family:Orbitron,sans-serif;font-size:19px;font-weight:800;letter-spacing:4px;color:var(--green);text-shadow:0 0 13px #20c96b77;animation:brandFlicker 4s infinite}
+.brand small{display:block;font-family:'Share Tech Mono';font-size:8px;letter-spacing:3px;color:#71927d;margin-top:5px}
+.status{display:flex;align-items:center;gap:7px;font:10px 'Share Tech Mono';color:var(--green)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.5s infinite}
+.hero{padding:24px 2px 17px;animation:appear .7s ease both}
+.eyebrow{font:10px 'Share Tech Mono';letter-spacing:3px;color:var(--dim)}
+.hero h1{font:700 clamp(26px,8vw,38px) Orbitron;letter-spacing:2px;margin:8px 0 5px;color:#e1ffeb;position:relative;animation:titleGlitch 4s infinite}
+.hero h1 span{color:var(--green)}
+.subtitle{color:#7b9c89;font-size:13px;letter-spacing:1px;min-height:18px}
+.music{margin:14px 0 4px;padding:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:flex;flex-direction:column;gap:10px;animation:appear .6s ease both;position:relative;overflow:hidden}
+.music::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.6}
+.music:has(.eq:not(.paused)){animation:musicGlow 1.2s ease-in-out infinite}
+.music-row{display:flex;align-items:center;gap:12px}
+.eq{display:flex;align-items:flex-end;gap:3px;width:28px;height:32px;flex-shrink:0}
+.eq span{flex:1;background:var(--green);box-shadow:0 0 8px var(--green);border-radius:1px;animation:eqBounce .9s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:.15s}
+.eq span:nth-child(3){animation-delay:.3s}
+.eq span:nth-child(4){animation-delay:.45s}
+.eq.paused span{animation-play-state:paused;height:18%}
+.music-info{flex:1;min-width:0}
+.music-title{font:12px 'Share Tech Mono';color:var(--green);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.music-artist{font:10px 'Share Tech Mono';color:#6e8c7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-bar{position:relative;height:2px;background:rgba(91,255,151,.15);margin-top:6px;overflow:hidden;border-radius:1px}
+.music-bar-fill{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:barMove 2.4s linear infinite}
+.music-btn{width:36px;height:36px;flex-shrink:0;border-radius:50%;border:1px solid var(--green);background:rgba(5,25,13,.85);color:var(--green);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.2s;position:relative;overflow:hidden}
+.music-btn:hover{background:var(--green);color:#000;box-shadow:0 0 14px var(--green)}
+.music-btn span{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--green);transform:translate(-50%,-50%);animation:ripple .5s ease forwards;pointer-events:none}
+.music-volume-row{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid rgba(91,255,151,.12)}
+.vol-icon{font-size:12px;color:var(--dim);width:16px;text-align:center;flex-shrink:0}
+.vol-slider{-webkit-appearance:none;appearance:none;flex:1;height:4px;background:rgba(91,255,151,.15);border-radius:2px;outline:none;cursor:pointer}
+.vol-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
+.vol-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
+.vol-val{font:10px 'Share Tech Mono';color:var(--green);width:34px;text-align:right;flex-shrink:0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:17px 0 10px;position:relative}
+.section-head h2{font:11px Orbitron;letter-spacing:2px;color:var(--green);margin:0;position:relative}
+.section-head h2::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--green);animation:lineExpand 1s ease forwards;animation-delay:.3s}
+.section-head::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);background-size:200% 100%;animation:dividerShimmer 2s linear infinite}
+.section-head span{font:9px 'Share Tech Mono';color:#52705e}
+.records{display:grid;gap:9px}
+.record{position:relative;width:100%;text-align:left;padding:13px 14px;color:var(--white);background:linear-gradient(110deg,rgba(8,27,16,.95),rgba(3,11,7,.9));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));cursor:pointer;transition:.25s ease;animation:cardIn .5s ease both}
+.record:nth-child(1){animation-delay:.05s}
+.record:nth-child(2){animation-delay:.12s}
+.record:hover,.record.active{border-color:var(--green);background:linear-gradient(110deg,rgba(11,49,27,.95),rgba(3,14,8,.95));transform:translateX(3px)}
+.record.active{box-shadow:inset 3px 0 var(--green),0 0 20px rgba(101,255,154,.3);animation:activePulse 2s ease-in-out infinite,recordPulse 2s ease-in-out infinite}
+.record::after{content:"→";position:absolute;right:14px;top:50%;transform:translateY(-50%) translateX(-8px);opacity:0;color:var(--green);font-size:18px;transition:.25s;pointer-events:none}
+.record:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.record-top{display:flex;justify-content:space-between;align-items:center}
+.record-ip{font:14px 'Share Tech Mono';color:#d6ffe3;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),#20c96b);color:#000;font:bold 11px 'Share Tech Mono';box-shadow:0 0 10px var(--green);animation:avatarPulse 3s ease-in-out infinite;flex-shrink:0}
+.record-tag{font:9px 'Share Tech Mono';color:var(--green);border:1px solid #39865b66;padding:4px 7px}
+.record-meta{display:flex;justify-content:space-between;margin-top:8px;color:#789483;font-size:12px}
+.details{margin-top:23px;animation:slideUp .5s cubic-bezier(.2,.9,.3,1.2) both}
+.details-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.details-head h2{font:12px Orbitron;color:var(--green);letter-spacing:2px;margin:0}
+.close{display:flex;align-items:center;justify-content:center;gap:6px;color:#ff9a9a;background:rgba(45,8,8,.55);border:1px solid rgba(255,100,100,.4);padding:7px 11px;font:11px 'Share Tech Mono';cursor:pointer;transition:.2s}
+.close:hover{color:white;background:#6d2020;border-color:#ff7777}
+.selected-ip{color:#8dbba0;font:11px 'Share Tech Mono';margin:12px 0}
+.modules{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.module{min-width:0;padding:12px 10px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:cardIn .45s ease both;animation-delay:var(--delay,0s);transition:.25s ease;position:relative;overflow:hidden;height:100%;display:flex;flex-direction:column}
+.module::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-top:2px solid var(--green);border-left:2px solid var(--green);opacity:.6;transition:.3s;z-index:2}
+.module::after{content:"";position:absolute;top:0;left:-100%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:cardScan 3s linear infinite}
+.module:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 0 0 1px rgba(101,255,154,.5),0 8px 28px rgba(45,255,120,.18),inset 0 0 20px rgba(45,255,120,.05)}
+.module:hover::before{width:24px;height:24px;opacity:1;box-shadow:0 0 8px var(--green)}
+.module h3{margin:0 0 11px;color:var(--green);font:10px Orbitron;letter-spacing:.7px;padding-bottom:8px;border-bottom:1px solid rgba(80,255,140,.15);display:flex;align-items:center;gap:6px}
+.module h3::before{content:"";width:4px;height:4px;background:var(--green);box-shadow:0 0 6px var(--green);border-radius:50%;animation:blink 1.8s infinite;flex-shrink:0}
+.module .count{margin-left:auto;font:9px 'Share Tech Mono';color:#52705e;letter-spacing:0;animation:countPop .4s ease both;animation-delay:calc(var(--delay,0s) + 0.15s)}
+.field{margin:9px 0 0;min-width:0;animation:fieldIn .3s ease both;animation-delay:calc(var(--i,0) * 0.02s)}
+.field label{display:block;color:#63816e;font:9px 'Share Tech Mono';margin-bottom:3px;letter-spacing:.5px;transition:.2s;cursor:default}
+.field label:hover{animation:labelGlitch .3s steps(2) infinite;color:var(--green)}
+.field p{margin:0;color:#d4eadb;font-size:13px;font-weight:600;overflow-wrap:anywhere;line-height:1.3;cursor:help;transition:.2s}
+.field p:hover{background:linear-gradient(90deg,#d4eadb,#65ff9a,#d4eadb);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.5s linear infinite}
+.field p.good{color:var(--green)}
+.field p.bad{color:var(--red)}
+.field p.warn{color:var(--amber)}
+.empty{min-height:165px;border:1px dashed rgba(91,255,151,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#62816e;background:rgba(2,10,5,.5);padding:20px;animation:borderPulse 3s ease-in-out infinite}
+.empty-icon{font:30px Orbitron;color:#3b8e5a;margin-bottom:12px;text-shadow:0 0 16px #20c96b55;animation:float 3s ease-in-out infinite,blink 2.5s infinite}
+.empty strong{font:11px Orbitron;letter-spacing:2px;color:#8dcba2}
+.empty p{font-size:12px;margin:7px 0 0}
+.footer{margin-top:27px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#476451;font:9px 'Share Tech Mono'}
+.footer span:last-child{animation:footerPulse 3s ease-in-out infinite}
+.progress-bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--green),transparent);z-index:9999;transition:width .3s ease;box-shadow:0 0 10px var(--green)}
+.fab{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:var(--green);color:#000;border:none;font-size:20px;cursor:pointer;box-shadow:0 0 20px var(--green);opacity:0;transform:scale(0);transition:.3s;z-index:1000}
+.fab.show{opacity:1;transform:scale(1)}
+.fab:hover{transform:scale(1.1);box-shadow:0 0 30px var(--green)}
+.hidden{display:none!important}
+@media(max-width:360px){.app{padding-left:11px;padding-right:11px}.modules{gap:7px}.module{padding:10px 8px}.module h3{font-size:9px}}
+@media(max-width:340px){.modules{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-glitch"></div>
+<div class="scanlines"></div>
+<div class="scanner"></div>
+<div class="noise"></div>
+<div class="progress-bar" id="progressBar"></div>
+<button class="fab" id="fab" type="button">↑</button>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">GHOST<small>DATABASE </small></div>
+    <div class="status"><i class="dot"></i> SYSTEM ONLINE</div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">Security is just an illusion</div>
+    <h1>DATA <span>ARCHIVE</span></h1>
+    <div class="subtitle" id="subtitle">0xGhost</div>
+  </section>
+  <section class="music" id="musicPlayer">
+    <div class="music-row">
+      <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
+      <div class="music-info">
+        <div class="music-title">DANCING NIHILIST</div>
+        <div class="music-artist">pathetic240px</div>
+        <div class="music-bar"><div class="music-bar-fill"></div></div>
+      </div>
+      <button class="music-btn" id="musicBtn" type="button" aria-label="Play music">▶</button>
+    </div>
+    <div class="music-volume-row">
+      <span class="vol-icon">🔈</span>
+      <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="70" aria-label="Volume">
+      <span class="vol-val" id="volVal">70%</span>
+    </div>
+    <audio id="audio" loop preload="none" src="https://audio.jukehost.co.uk/01a2d047-df04-73e4-8d45-6cd7348d1f57"></audio>
+  </section>
+  <div class="section-head">
+    <h2>◈ SAVED RECORDS</h2>
+    <span id="recordCount">00 ENTRIES</span>
+  </div>
+  <section class="records" id="records"></section>
+  <section class="details" id="details">
+    <div class="empty" id="empty">
+      <div class="empty-icon">⌁</div>
+      <strong>NO RECORD SELECTED</strong>
+      <p>Select a saved IP record above to inspect its information.</p>
+    </div>
+    <div id="recordView" class="hidden">
+      <div class="details-head">
+        <h2>◈ RECORD DETAILS</h2>
+        <button class="close" id="closeBtn" type="button" aria-label="Close record"><span>✕</span> CLOSE</button>
+      </div>
+      <div class="selected-ip" id="selectedIp"></div>
+      <div class="modules" id="modules"></div>
+    </div>
+  </section>
+</main>
+<script>
+// ============================================================
+// DYNAMIC RECORDS FROM DB
+// ============================================================
+let records = [];
+
+const recordsEl = document.getElementById("records");
+const emptyEl = document.getElementById("empty");
+const viewEl = document.getElementById("recordView");
+const modulesEl = document.getElementById("modules");
+const selectedIpEl = document.getElementById("selectedIp");
+const recordCountEl = document.getElementById("recordCount");
+
+async function loadRecords() {
+  try {
+    const res = await fetch('/api/records');
+    if (!res.ok) {
+      console.error('Failed to load records:', res.status);
+      return;
+    }
+    const data = await res.json();
+    if (data.ok && data.records) {
+      records = data.records.map(rowToRecord);
+      recordCountEl.textContent = String(records.length).padStart(2,'0') + " ENTRIES";
+      renderList();
+    }
+  } catch (e) {
+    console.error('Load records error:', e);
+  }
+}
+
+function rowToRecord(row) {
+  const g = (v) => v ?? 'Unknown';
+  return {
+    ip: g(row.ip),
+    city: g(row.city),
+    country: g(row.country),
+    sections: [
+      ["IP INFORMATION", [
+        ["IPv4 Address", g(row.ip)],
+        ["IPv6 Address", g(row.ipv6)],
+        ["City", g(row.city)],
+        ["Region", g(row.region)],
+        ["Country", g(row.country)],
+        ["Continent", g(row.continent)],
+        ["Latitude", g(row.lat)],
+        ["Longitude", g(row.lon)],
+        ["GPS Accuracy", g(row.gps_accuracy)],
+        ["Accuracy Class", g(row.accuracy_class)],
+        ["Location Source", g(row.location_source)],
+        ["Exact Address", g(row.exact_address)],
+        ["Timezone", g(row.timezone)],
+        ["Currency", g(row.currency)],
+        ["Languages", g(row.languages)],
+        ["Country Calling Code", g(row.calling)],
+        ["Postal Code", g(row.postal)],
+        ["ASN", g(row.asn)],
+        ["ISP", g(row.isp)],
+        ["VPN/Proxy", g(row.vpn)],
+        ["Hosting", g(row.hosting)],
+        ["Tor", g(row.tor)],
+        ["Map", g(row.map)]
+      ]],
+      ["DEVICE INFORMATION", [
+        ["Operating System", g(row.os)],
+        ["OS Version", g(row.os_version)],
+        ["Device Type", g(row.device_type)],
+        ["Device Brand", g(row.device_brand)],
+        ["Device Model", g(row.device_model)],
+        ["Device Full Name", g(row.device_full_name)],
+        ["Model Source", g(row.model_source)],
+        ["Platform", g(row.platform)],
+        ["Platform Version", g(row.platform_version)],
+        ["CPU Architecture", g(row.cpu_arch)],
+        ["CPU Bitness", g(row.cpu_bitness)],
+        ["CPU Source", g(row.cpu_source)],
+        ["CPU Cores", g(row.cpu_cores)],
+        ["Device Memory", g(row.device_memory)],
+        ["Screen Resolution", g(row.screen)],
+        ["Color Depth", g(row.color_depth)],
+        ["Pixel Depth", g(row.pixel_depth)],
+        ["Viewport Size", g(row.viewport)],
+        ["Device Pixel Ratio", g(row.dpr)],
+        ["Max Touch Points", g(row.max_touch)],
+        ["Battery Level", g(row.battery)],
+        ["Charging Status", g(row.charging)],
+        ["Available Storage", g(row.storage_avail)],
+        ["WebGL Renderer", g(row.webgl)],
+        ["Device Motion", g(row.device_motion)],
+        ["Device Orientation", g(row.device_orientation)],
+        ["Device Id", g(row.device_id)]
+      ]],
+      ["BROWSER INFORMATION", [
+        ["Browser Name", g(row.browser_name)],
+        ["Browser Version", g(row.browser_version)],
+        ["Full User Agent", g(row.user_agent)],
+        ["Browser Language", g(row.browser_language)],
+        ["Browser Languages", g(row.browser_languages)],
+        ["Cookies Enabled", g(row.cookies)],
+        ["Java Enabled", g(row.java)],
+        ["PDF Viewer Enabled", g(row.pdf)],
+        ["Browser Vendor", g(row.vendor)],
+        ["Do Not Track", g(row.dnt)],
+        ["WebRTC IP Leak", g(row.webrtc)],
+        ["Canvas Fingerprint", g(row.canvas_fp)],
+        ["Audio Fingerprint", g(row.audio_fp)],
+        ["Fonts Detected", g(row.fonts)],
+        ["Plugins", g(row.plugins)],
+        ["MIME Types", g(row.mime_types)],
+        ["Online Status", g(row.online)]
+      ]],
+      ["NETWORK INFORMATION", [
+        ["Network Type", g(row.network_type)],
+        ["Download Speed", g(row.download_speed)],
+        ["Round Trip Time", g(row.rtt)],
+        ["Connection Type", g(row.connection_type)],
+        ["Data Saver Mode", g(row.data_saver)],
+        ["Estimated Bandwidth", g(row.est_bandwidth)],
+        ["Max Bandwidth", g(row.max_bandwidth)],
+        ["Network Provider", g(row.network_provider)]
+      ]],
+      ["SESSION INFORMATION", [
+        ["System Time", g(row.system_time)],
+        ["Timezone Offset", g(row.tz_offset)],
+        ["Page URL", g(row.page_url)],
+        ["Page Referrer", g(row.referrer)],
+        ["Page Title", g(row.page_title)],
+        ["History Length", g(row.history_len)],
+        ["Protocol", g(row.protocol)],
+        ["Hostname", g(row.hostname)],
+        ["Port", g(row.port)],
+        ["Hash", g(row.hash)],
+        ["Search Params", g(row.search_params)],
+        ["Page Load Time", g(row.page_load)],
+        ["DNS Resolution", g(row.dns)],
+        ["TCP Connection", g(row.tcp)],
+        ["SSL Handshake", g(row.ssl)],
+        ["Total Load Time", g(row.total_load)]
+      ]],
+      ["HARDWARE INFORMATION", [
+        ["Logical Cores", g(row.logical_cores)],
+        ["Device Memory", g(row.hw_memory)],
+        ["Max Touch Points", g(row.hw_touch)],
+        ["Vibration API", g(row.vibration)],
+        ["Bluetooth API", g(row.bluetooth)],
+        ["USB API", g(row.usb)],
+        ["Gamepad API", g(row.gamepad)],
+        ["GPU Info", g(row.gpu_info)],
+        ["Audio Context", g(row.audio_context)],
+        ["Media Devices", g(row.media_devices)]
+      ]],
+      ["STORAGE INFORMATION", [
+        ["Local Storage", g(row.local_storage)],
+        ["Session Storage", g(row.session_storage)],
+        ["IndexedDB", g(row.indexed_db)],
+        ["Cache API", g(row.cache_api)],
+        ["Quota Management", g(row.quota)],
+        ["WebSQL", g(row.web_sql)]
+      ]],
+      ["SECURITY INFORMATION", [
+        ["HTTPS", g(row.https)],
+        ["Mixed Content", g(row.mixed_content)],
+        ["Content Security", g(row.csp)],
+        ["Referrer Policy", g(row.referrer_policy)],
+        ["Permissions API", g(row.permissions)],
+        ["Credential API", g(row.credential_api)]
+      ]]
+    ]
+  };
+}
+
+function renderList() {
+  recordsEl.innerHTML = "";
+  records.forEach((r, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "record";
+    const prefix = (r.ip || '0').split(".")[0];
+    btn.innerHTML = `
+      <div class="record-top">
+        <span class="record-ip"><span class="avatar">${prefix}</span>${r.ip}</span>
+        <span class="record-tag">RECORD ${String(i+1).padStart(2,'0')}</span>
+      </div>
+      <div class="record-meta">
+        <span>${r.city}, ${r.country}</span>
+        <span>VIEW DATA ↗</span>
+      </div>`;
+    btn.addEventListener("click", () => selectRecord(i));
+    recordsEl.appendChild(btn);
+  });
+}
+
+function animateCount(el, target) {
+  let current = 0;
+  const step = Math.max(1, Math.floor(target / 20));
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    el.textContent = current;
+  }, 30);
+}
+
+function makeCard(title, fields, delay) {
+  const card = document.createElement("article");
+  card.className = "module";
+  card.style.setProperty("--delay", delay + "s");
+  let html = `<h3>${title}<span class="count">0</span></h3>`;
+  fields.forEach(([label, value], idx) => {
+    const v = String(value).toLowerCase();
+    let cls = "";
+    if (v === "yes" || v === "supported" || v === "available" || v === "granted" || v === "none leaked" || v === "online" || v === "present") cls = "good";
+    if (v === "no" || v === "not supported" || v === "denied" || v === "offline" || v === "none") cls = "bad";
+    if (v === "n/a" || v === "unknown" || v === "not assigned" || v === "not set" || v === "not available") cls = "warn";
+    const safeTitle = String(value).replace(/"/g, "&quot;");
+    html += `<div class="field" style="--i:${idx}"><label>${label}</label><p class="${cls}" title="${safeTitle}">${value}</p></div>`;
+  });
+  card.innerHTML = html;
+  const countEl = card.querySelector(".count");
+  animateCount(countEl, fields.length);
+  return card;
+}
+
+function selectRecord(index) {
+  const r = records[index];
+  document.querySelectorAll(".record").forEach((el, i) => {
+    el.classList.toggle("active", i === index);
+  });
+  emptyEl.classList.add("hidden");
+  viewEl.classList.remove("hidden");
+  selectedIpEl.textContent = "SELECTED IP // " + r.ip;
+  modulesEl.innerHTML = "";
+
+  r.sections.forEach(([title, fields], i) => {
+    modulesEl.appendChild(makeCard(title, fields, i * 0.05));
+  });
+
+  modulesEl.querySelectorAll(".module").forEach(card => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(600px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+}
+
+function closeRecord() {
+  viewEl.classList.add("hidden");
+  emptyEl.classList.remove("hidden");
+  document.querySelectorAll(".record").forEach(el => el.classList.remove("active"));
+}
+
+document.getElementById("closeBtn").addEventListener("click", closeRecord);
+
+// ============================================================
+// MUSIC PLAYER
+// ============================================================
+const audio = document.getElementById("audio");
+const musicBtn = document.getElementById("musicBtn");
+const eq = document.getElementById("eq");
+const volSlider = document.getElementById("volSlider");
+const volVal = document.getElementById("volVal");
+
+let isPlaying = false;
+audio.volume = volSlider.value / 100;
+
+musicBtn.addEventListener("click", () => {
+  const ripple = document.createElement("span");
+  musicBtn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 500);
+
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    musicBtn.textContent = "▶";
+    eq.classList.add("paused");
+  } else {
+    audio.play().then(() => {
+      isPlaying = true;
+      musicBtn.textContent = "❚❚";
+      eq.classList.remove("paused");
+    }).catch((err) => {
+      console.error("Audio error:", err);
+    });
+  }
+});
+
+audio.addEventListener("ended", () => {
+  isPlaying = false;
+  musicBtn.textContent = "▶";
+  eq.classList.add("paused");
+});
+
+volSlider.addEventListener("input", () => {
+  const v = volSlider.value;
+  audio.volume = v / 100;
+  volVal.textContent = v + "%";
+});
+
+// Cursor trail
+document.addEventListener("mousemove", (e) => {
+  if (Math.random() > 0.35) return;
+  const dot = document.createElement("div");
+  dot.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:6px;height:6px;border-radius:50%;background:#65ff9a;box-shadow:0 0 10px #65ff9a;pointer-events:none;z-index:9999;animation:trailFade .6s ease forwards;`;
+  document.body.appendChild(dot);
+  setTimeout(() => dot.remove(), 600);
+});
+
+// Particles
+setInterval(() => {
+  const p = document.createElement("div");
+  const size = Math.random() * 2 + 1;
+  p.style.cssText = `position:fixed;left:${Math.random() * 100}vw;bottom:-10px;width:${size}px;height:${size}px;background:#65ff9a;border-radius:50%;box-shadow:0 0 6px #65ff9a;pointer-events:none;z-index:-1;--px:${Math.random() * 100 - 50}px;animation:particleFloat ${Math.random() * 8 + 6}s linear forwards;`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 14000);
+}, 800);
+
+// Card ripple
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".module");
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  const ripple = document.createElement("span");
+  ripple.style.cssText = `position:absolute;left:${e.clientX - rect.left}px;top:${e.clientY - rect.top}px;width:0;height:0;border-radius:50%;background:rgba(101,255,154,.3);transform:translate(-50%,-50%);pointer-events:none;animation:cardRipple .6s ease forwards;`;
+  card.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// Subtitle typing
+const subtitle = document.getElementById("subtitle");
+const originalText = subtitle.textContent;
+subtitle.textContent = "";
+let idx = 0;
+function typeChar() {
+  if (idx < originalText.length) {
+    subtitle.textContent += originalText[idx++];
+    setTimeout(typeChar, 40);
+  }
+}
+setTimeout(typeChar, 800);
+
+// Scroll progress + FAB
+window.addEventListener("scroll", () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById("progressBar").style.width = progress + "%";
+  document.getElementById("fab").classList.toggle("show", scrollTop > 400);
+});
+
+document.getElementById("fab").addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// Initial load + auto-refresh
+loadRecords();
+setInterval(loadRecords, 10000);
+</script>
+</body>
+</html>
