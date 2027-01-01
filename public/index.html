@@ -140,7 +140,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .track-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);background:rgba(4,14,8,.72);font:10px 'Share Tech Mono';color:#8dbba0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
 .track-meta strong{color:var(--green)}
 
-/* CELL TOWER LOCATOR */
+/* CELL ID FINDER + CELL MAPPER */
 .cell-panel{margin:12px 0 8px;padding:12px;border:1px solid var(--green);background:linear-gradient(145deg,rgba(7,28,15,.96),rgba(2,9,5,.96));clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));position:relative;overflow:hidden;box-shadow:0 0 22px rgba(45,255,120,.10);animation:appear .5s ease both}
 .cell-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
 .cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(80,255,140,.18)}
@@ -150,16 +150,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .cell-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .cell-field{display:flex;flex-direction:column;gap:4px}
 .cell-field label{font:9px 'Share Tech Mono';color:#63816e;letter-spacing:.5px}
-.cell-field input{width:100%;padding:9px 10px;background:#020805;border:1px solid var(--line);border-radius:4px;color:#bfffd4;font:12px 'Share Tech Mono';outline:none}
-.cell-field input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.2)}
+.cell-field input,.cell-field select{width:100%;padding:9px 10px;background:#020805;border:1px solid var(--line);border-radius:4px;color:#bfffd4;font:12px 'Share Tech Mono';outline:none}
+.cell-field input:focus,.cell-field select:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.2)}
 .cell-field input::placeholder{color:#4d6f5b}
 
+.cell-gc-box{margin:8px 0 10px;padding:8px;border:1px dashed rgba(91,255,151,.25);background:rgba(2,10,5,.55)}
+.cell-gc-head{font:9px 'Share Tech Mono';color:#8dbba0;letter-spacing:.5px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.cell-gc-head span{color:var(--amber);font-size:8px}
+
 .cell-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.cell-btn{flex:1;min-width:120px;padding:9px 12px;border:1px solid var(--green);border-radius:4px;background:rgba(5,25,13,.9);color:var(--green);font:10px Orbitron;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+.cell-btn{flex:1;min-width:110px;padding:9px 10px;border:1px solid var(--green);border-radius:4px;background:rgba(5,25,13,.9);color:var(--green);font:10px Orbitron;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
 .cell-btn:hover{background:var(--green);color:#000;box-shadow:0 0 16px var(--green)}
 .cell-btn.primary{background:var(--green);color:#000;font-weight:700}
 .cell-btn.primary:hover{box-shadow:0 0 20px var(--green)}
 .cell-btn:disabled{opacity:.55;cursor:wait}
+
+.cell-advanced{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(91,255,151,.18)}
+.cell-advanced-head{font:9px 'Share Tech Mono';color:#8dbba0;letter-spacing:1px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cell-advanced-head::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 1.8s infinite}
+.cell-advanced-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 
 .cell-status{margin-top:8px;font:10px 'Share Tech Mono';color:#8dbba0;min-height:16px;line-height:1.4}
 .cell-status.ok{color:var(--green)}
@@ -179,13 +188,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .cell-map-box{margin-top:12px;border:1px solid var(--green);background:#041009;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));overflow:hidden;position:relative}
 .cell-map-box-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(4,14,8,.85);font:10px Orbitron;color:var(--green);letter-spacing:1px}
 .cell-map-box-head span{font:9px 'Share Tech Mono';color:#8dbba0}
-#cellMap{width:100%;height:250px;background:#020503}
+.cell-map-wrap{position:relative}
+#cellMap{width:100%;height:360px;background:#020503}
+.map-hud{position:absolute;top:8px;left:8px;right:8px;z-index:500;display:flex;justify-content:space-between;gap:6px;pointer-events:none;flex-wrap:wrap}
+.map-hud-chip{pointer-events:auto;background:rgba(2,10,5,.82);border:1px solid var(--green);color:var(--green);font:9px 'Share Tech Mono';padding:4px 7px;border-radius:3px;letter-spacing:.5px;backdrop-filter:blur(4px)}
+.map-hud-chip.amber{border-color:var(--amber);color:var(--amber)}
+.map-ctrl-stack{position:absolute;right:8px;bottom:10px;z-index:500;display:flex;flex-direction:column;gap:6px}
+.map-ctrl-btn{width:34px;height:34px;background:rgba(2,10,5,.86);border:1px solid var(--green);color:var(--green);border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:12px 'Share Tech Mono';box-shadow:0 0 10px rgba(101,255,154,.15)}
+.map-ctrl-btn:hover{background:var(--green);color:#000}
 .leaflet-container{background:#020503!important;font-family:'Share Tech Mono',monospace!important}
 .leaflet-control-attribution{background:rgba(2,10,5,.75)!important;color:#65ff9a!important;font-size:8px!important}
 .leaflet-control-attribution a{color:#65ff9a!important}
 .leaflet-bar a{background:#04170d!important;color:#65ff9a!important;border-color:#39865b!important}
 .map-marker-ping{width:14px;height:14px;border-radius:50%;background:#65ff9a;border:2px solid #000;box-shadow:0 0 14px #65ff9a,0 0 30px #65ff9a;position:relative}
 .map-marker-ping::after{content:"";position:absolute;inset:-8px;border:1px solid #65ff9a;border-radius:50%;animation:mapPing 2s ease-out infinite}
+.tower-marker{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:#041009;border:2px solid #65ff9a;border-radius:50%;box-shadow:0 0 14px rgba(101,255,154,.65)}
+.tower-marker svg{width:17px;height:17px;stroke:#65ff9a;fill:none;stroke-width:2}
+.tower-label{background:#041009!important;border:1px solid #65ff9a!important;color:#65ff9a!important;font:9px 'Share Tech Mono'!important;padding:4px 6px!important;border-radius:4px!important;box-shadow:0 0 12px rgba(101,255,154,.25)!important}
+.tower-label::before{border-top-color:#65ff9a!important}
 
 .music{margin:12px 0 4px;padding:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:flex;flex-direction:column;gap:10px;animation:appear .6s ease both;position:relative;overflow:hidden}
 .music::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.6}
@@ -245,7 +265,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .map-box{margin:12px 0;border:1px solid var(--green);background:#041009;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));overflow:hidden;position:relative;animation:cardIn .45s ease both}
 .map-box-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(4,14,8,.85);font:10px Orbitron;color:var(--green);letter-spacing:1px}
 .map-box-head span{font:9px 'Share Tech Mono';color:#8dbba0}
-#leafletMap{width:100%;height:230px;background:#020503}
+#leafletMap{width:100%;height:250px;background:#020503}
 
 .modules{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 .module{min-width:0;padding:12px 10px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:cardIn .45s ease both;animation-delay:var(--delay,0s);transition:.25s ease;position:relative;overflow:hidden;height:100%;display:flex;flex-direction:column}
@@ -288,6 +308,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
   .track-search-btn{width:100%;justify-content:center}
   .cell-grid{grid-template-columns:1fr}
   .cell-result-grid{grid-template-columns:1fr}
+  .cell-advanced-grid{grid-template-columns:1fr}
 }
 @media(max-width:360px){
   .app{padding-left:11px;padding-right:11px}
@@ -396,42 +417,66 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
     </div>
   </section>
 
+  <!-- CELL ID FINDER + CELL MAPPER HYBRID -->
   <section class="cell-panel hidden" id="cellPanel">
     <div class="cell-head">
       <h3>
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M8.5 14.5a5 5 0 0 1 7 0"/><path d="M6 12a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="20" r="1"/></svg>
-        CELL LOCATION FINDER
+        CELL ID FINDER // MAPPER
       </h3>
-      <span>OPENCELLID PROXY</span>
+      <span>OPENCELLID + LOCAL DB</span>
     </div>
 
     <div class="cell-grid">
       <div class="cell-field">
         <label for="cellMcc">MCC (Mobile Country Code)</label>
-        <input id="cellMcc" type="number" placeholder="515" inputmode="numeric">
+        <input id="cellMcc" type="number" value="515" placeholder="515" inputmode="numeric">
       </div>
       <div class="cell-field">
         <label for="cellMnc">MNC (Mobile Network Code)</label>
-        <input id="cellMnc" type="number" placeholder="02" inputmode="numeric">
+        <input id="cellMnc" type="text" value="02" placeholder="02" inputmode="numeric">
       </div>
       <div class="cell-field">
         <label for="cellLac">LAC / TAC</label>
-        <input id="cellLac" type="number" placeholder="26403" inputmode="numeric">
+        <input id="cellLac" type="number" value="26403" placeholder="26403" inputmode="numeric">
       </div>
       <div class="cell-field">
         <label for="cellCid">CID (Cell ID)</label>
-        <input id="cellCid" type="number" placeholder="60243" inputmode="numeric">
+        <input id="cellCid" type="number" value="60243" placeholder="60243" inputmode="numeric">
       </div>
     </div>
 
     <div class="cell-grid">
       <div class="cell-field">
-        <label for="cellLatOverride">Latitude Override (optional)</label>
-        <input id="cellLatOverride" type="number" step="0.000001" placeholder="6.79622" inputmode="decimal">
+        <label for="cellRadio">Radio Technology</label>
+        <select id="cellRadio">
+          <option value="GSM" selected>GSM (2G)</option>
+          <option value="UMTS">UMTS (3G)</option>
+          <option value="LTE">LTE (4G)</option>
+          <option value="NR">NR (5G)</option>
+        </select>
       </div>
       <div class="cell-field">
-        <label for="cellLonOverride">Longitude Override (optional)</label>
-        <input id="cellLonOverride" type="number" step="0.000001" placeholder="124.74494" inputmode="decimal">
+        <label for="cellRangeOverride">Range Override (m)</label>
+        <input id="cellRangeOverride" type="number" value="2000" placeholder="2000" inputmode="numeric">
+      </div>
+    </div>
+
+    <!-- GC / MANUAL COORDINATES FALLBACK -->
+    <div class="cell-gc-box">
+      <div class="cell-gc-head">
+        SIGNALING GC / MANUAL COORDINATES FALLBACK
+        <span>USED IF OPENCELLID MISSING</span>
+      </div>
+      <div class="cell-grid" style="margin-bottom:0">
+        <div class="cell-field">
+          <label for="cellGcLat">GC Latitude (Lat)</label>
+          <input id="cellGcLat" type="number" step="0.000001" value="6.79622" placeholder="6.79622" inputmode="decimal">
+        </div>
+        <div class="cell-field">
+          <label for="cellGcLon">GC Longitude (Lon)</label>
+          <input id="cellGcLon" type="number" step="0.000001" value="124.74494" placeholder="124.74494" inputmode="decimal">
+        </div>
       </div>
     </div>
 
@@ -444,20 +489,67 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         FIND CELL
       </button>
+      <button class="cell-btn" id="cellSaveBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        SAVE TO DB
+      </button>
     </div>
 
-    <div class="cell-status" id="cellStatus">Enter tower parameters or use manual coordinates.</div>
+    <div class="cell-status" id="cellStatus">Ready. Enter MCC/MNC/LAC/CID. If OpenCelliD misses rural 2G tower, GC fallback will plot it automatically.</div>
     <div class="cell-result" id="cellResult"></div>
+
+    <div class="cell-advanced">
+      <div class="cell-advanced-head">CELL MAPPER OPTIONS (OPTIONAL SECTOR / BANDS / PCI / SIGNAL)</div>
+      <div class="cell-advanced-grid">
+        <div class="cell-field">
+          <label for="cellPci">PCI / PSC</label>
+          <input id="cellPci" type="text" placeholder="e.g. 123">
+        </div>
+        <div class="cell-field">
+          <label for="cellBands">Bands</label>
+          <input id="cellBands" type="text" value="900" placeholder="e.g. 900">
+        </div>
+        <div class="cell-field">
+          <label for="cellSignal">Signal (dBm)</label>
+          <input id="cellSignal" type="number" value="-98" placeholder="e.g. -98" inputmode="decimal">
+        </div>
+        <div class="cell-field">
+          <label for="cellBearing">Bearing (deg)</label>
+          <input id="cellBearing" type="number" value="0" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="cell-field">
+          <label for="cellSectorWidth">Sector Width (deg)</label>
+          <input id="cellSectorWidth" type="number" value="120" placeholder="120" inputmode="numeric">
+        </div>
+      </div>
+    </div>
 
     <div class="cell-map-box">
       <div class="cell-map-box-head">
         <span style="display:flex;align-items:center;gap:6px;">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 6l7-3 8 3 7-3v15l-7 3-8-3-7 3V6z"/><path d="M8 3v15M16 6v15"/></svg>
-          CELL TOWER MAP
+          SATELLITE TOWER MAP // CELL MAPPER
         </span>
-        <span id="cellMapCoords">-</span>
+        <span id="cellMapCoords">6.79622, 124.74494</span>
       </div>
-      <div id="cellMap"></div>
+      <div class="cell-map-wrap">
+        <div class="map-hud" id="mapHud">
+          <div class="map-hud-chip" id="hudRadio">GSM 2G</div>
+          <div class="map-hud-chip amber" id="hudSignal">-98 dBm</div>
+          <div class="map-hud-chip" id="hudGci">LAC 26403 | CID 60243</div>
+        </div>
+        <div class="map-ctrl-stack">
+          <button class="map-ctrl-btn" id="mapZoomIn" type="button" title="Zoom In">+</button>
+          <button class="map-ctrl-btn" id="mapZoomOut" type="button" title="Zoom Out">-</button>
+          <button class="map-ctrl-btn" id="mapRecenter" type="button" title="Recenter Tower">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <button class="map-ctrl-btn" id="mapLayerToggle" type="button" title="Toggle Satellite / Dark">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </button>
+        </div>
+        <div id="cellMap"></div>
+      </div>
     </div>
   </section>
 
@@ -540,14 +632,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 
   <footer class="footer">
     <span>GHOST DATABASE UI</span>
-    <span>APP READY // V11.0</span>
+    <span>APP READY // V13.0</span>
   </footer>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 // ============================================================
-// MAP INIT — Esri World Imagery (keyless, stable sa WebView)
+// STATE
 // ============================================================
 let records = [];
 let selectedIndex = -1;
@@ -556,7 +648,15 @@ let currentIntel = null;
 let leafletMap = null;
 let leafletMarker = null;
 let cellMap = null;
-let cellMarker = null;
+let cellTowerMarker = null;
+let cellRangeCircle = null;
+let cellSectorLayers = [];
+let cellGridLayers = [];
+let lastCellLoc = null;
+let cellSatLayer = null;
+let cellDarkLayer = null;
+let cellLabelsLayer = null;
+let cellMapMode = "satellite";
 
 const recordsEl = document.getElementById("records");
 const recordsSection = document.getElementById("recordsSection");
@@ -573,7 +673,7 @@ function showToast(msg) {
   toastEl.textContent = msg || "COPIED";
   toastEl.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
 }
 
 function copyText(text, btn, label) {
@@ -637,31 +737,92 @@ function formatDateTime(val) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-// ESRI WORLD IMAGERY — keyless, gumagana sa Render/WebView
-function addEsriLayer(map) {
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19,
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
-  }).addTo(map);
+// ============================================================
+// MAP TILE LAYERS — ESRI SATELLITE + LABELS + DARK
+// ============================================================
+function createSatelliteLayer() {
+  return L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxNativeZoom: 19,
+      maxZoom: 21,
+      minZoom: 3,
+      detectRetina: true,
+      crossOrigin: true,
+      attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
+    }
+  );
+}
+
+function createLabelsLayer() {
+  return L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxNativeZoom: 19,
+      maxZoom: 21,
+      detectRetina: true,
+      pane: "overlayPane"
+    }
+  );
+}
+
+function createDarkLayer() {
+  return L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    {
+      subdomains: "abcd",
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    }
+  );
 }
 
 function initMap() {
   if (leafletMap) return;
   if (typeof L === "undefined") { mapBox.style.display = "none"; return; }
-  leafletMap = L.map("leafletMap", { zoomControl: true, attributionControl: true }).setView([14.5995, 120.9842], 5);
-  addEsriLayer(leafletMap);
+  leafletMap = L.map("leafletMap", {
+    zoomControl: true,
+    attributionControl: true,
+    maxZoom: 21
+  }).setView([14.5995, 120.9842], 5);
+  createSatelliteLayer().addTo(leafletMap);
+  createLabelsLayer().addTo(leafletMap);
 }
 
 function initCellMap() {
   if (cellMap) return;
   if (typeof L === "undefined") return;
-  cellMap = L.map("cellMap", { zoomControl: true, attributionControl: true }).setView([14.5995, 120.9842], 5);
-  addEsriLayer(cellMap);
+  cellMap = L.map("cellMap", {
+    zoomControl: false,
+    attributionControl: true,
+    maxZoom: 21
+  }).setView([6.79622, 124.74494], 15);
+
+  cellSatLayer = createSatelliteLayer().addTo(cellMap);
+  cellLabelsLayer = createLabelsLayer().addTo(cellMap);
+  cellDarkLayer = createDarkLayer();
+}
+
+function toggleCellMapMode() {
+  if (!cellMap) return;
+  if (cellMapMode === "satellite") {
+    if (cellSatLayer) cellMap.removeLayer(cellSatLayer);
+    if (cellLabelsLayer) cellMap.removeLayer(cellLabelsLayer);
+    if (cellDarkLayer) cellDarkLayer.addTo(cellMap);
+    cellMapMode = "dark";
+    showToast("MAP: DARK TACTICAL");
+  } else {
+    if (cellDarkLayer) cellMap.removeLayer(cellDarkLayer);
+    if (cellSatLayer) cellSatLayer.addTo(cellMap);
+    if (cellLabelsLayer) cellLabelsLayer.addTo(cellMap);
+    cellMapMode = "satellite";
+    showToast("MAP: SATELLITE HYBRID");
+  }
 }
 
 function setMapMarker(map, existingMarker, lat, lon, popupHtml, zoom) {
   map.invalidateSize();
-  map.setView([lat, lon], zoom || 13, { animate: true });
+  map.setView([lat, lon], zoom || 17, { animate: true });
   const icon = L.divIcon({
     className: "",
     html: `<div class="map-marker-ping"></div>`,
@@ -690,12 +851,14 @@ function updateMapForRecord(r) {
         <strong style="color:#65ff9a;">${r.ip}</strong><br>
         ${r.city || ""}, ${r.country || ""}<br>
         ${lat.toFixed(5)}, ${lon.toFixed(5)}
-      </div>`, 13
+      </div>`, 17
     );
   }, 120);
 }
 
-// --- IP TRACK ---
+// ============================================================
+// IP TRACK
+// ============================================================
 const ipTrackBtn = document.getElementById("ipTrackBtn");
 const ipTrackHint = document.getElementById("ipTrackHint");
 const trackPanel = document.getElementById("trackPanel");
@@ -845,7 +1008,9 @@ copyIntelBtn.addEventListener("click", () => {
   copyText(txt, copyIntelBtn, "INTEL COPIED");
 });
 
-// --- CELL TOWER LOCATOR ---
+// ============================================================
+// CELL ID FINDER + CELL MAPPER HYBRID (NO EXTERNAL SECTOR PLUGIN)
+// ============================================================
 const cellToggleBtn = document.getElementById("cellToggleBtn");
 const cellPanel = document.getElementById("cellPanel");
 const cellHint = document.getElementById("cellHint");
@@ -853,23 +1018,53 @@ const cellMcc = document.getElementById("cellMcc");
 const cellMnc = document.getElementById("cellMnc");
 const cellLac = document.getElementById("cellLac");
 const cellCid = document.getElementById("cellCid");
-const cellLatOverride = document.getElementById("cellLatOverride");
-const cellLonOverride = document.getElementById("cellLonOverride");
+const cellRadio = document.getElementById("cellRadio");
+const cellRangeOverride = document.getElementById("cellRangeOverride");
+const cellGcLat = document.getElementById("cellGcLat");
+const cellGcLon = document.getElementById("cellGcLon");
+const cellPci = document.getElementById("cellPci");
+const cellBands = document.getElementById("cellBands");
+const cellSignal = document.getElementById("cellSignal");
+const cellBearing = document.getElementById("cellBearing");
+const cellSectorWidth = document.getElementById("cellSectorWidth");
 const cellCurrentBtn = document.getElementById("cellCurrentBtn");
 const cellFindBtn = document.getElementById("cellFindBtn");
+const cellSaveBtn = document.getElementById("cellSaveBtn");
 const cellStatus = document.getElementById("cellStatus");
 const cellResult = document.getElementById("cellResult");
 const cellMapCoords = document.getElementById("cellMapCoords");
+const hudRadio = document.getElementById("hudRadio");
+const hudSignal = document.getElementById("hudSignal");
+const hudGci = document.getElementById("hudGci");
 
 cellToggleBtn.addEventListener("click", () => {
   cellPanel.classList.toggle("hidden");
   if (!cellPanel.classList.contains("hidden")) {
     cellHint.textContent = "ACTIVE";
-    setTimeout(() => { initCellMap(); if (cellMap) cellMap.invalidateSize(); }, 150);
+    setTimeout(() => {
+      initCellMap();
+      if (cellMap) cellMap.invalidateSize();
+      updateMapHud();
+    }, 150);
     cellPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } else {
     cellHint.textContent = "MCC / MNC / LAC / CID";
   }
+});
+
+function updateMapHud() {
+  const rad = cellRadio.value || "GSM";
+  const sig = cellSignal.value ? `${cellSignal.value} dBm` : "N/A dBm";
+  const lac = cellLac.value || "-";
+  const cid = cellCid.value || "-";
+  hudRadio.textContent = rad === "GSM" ? "GSM 2G" : rad;
+  hudSignal.textContent = sig;
+  hudGci.textContent = `LAC ${lac} | CID ${cid}`;
+}
+
+[cellRadio, cellSignal, cellLac, cellCid].forEach(el => {
+  el.addEventListener("input", updateMapHud);
+  el.addEventListener("change", updateMapHud);
 });
 
 cellCurrentBtn.addEventListener("click", async () => {
@@ -894,95 +1089,221 @@ cellCurrentBtn.addEventListener("click", async () => {
     if (ispLower.includes(name.toLowerCase()) || orgLower.includes(name.toLowerCase())) { mcc = val.mcc; mnc = val.mnc; break; }
   }
   if (mcc) {
-    cellMcc.value = mcc; cellMnc.value = mnc;
+    cellMcc.value = mcc; cellMnc.value = String(mnc).padStart(2, "0");
     cellStatus.className = "cell-status ok";
-    cellStatus.textContent = `Carrier detected: ${intel.isp} (${intel.countryCode}) → MCC ${mcc}, MNC ${mnc}`;
+    cellStatus.textContent = `Carrier detected: ${intel.isp} (${intel.countryCode}) → MCC ${mcc}, MNC ${String(mnc).padStart(2, "0")}`;
+    updateMapHud();
   } else {
     cellStatus.className = "cell-status warn";
     cellStatus.textContent = `Carrier detected: ${intel.isp} (${intel.countryCode}) — enter MCC/MNC manually`;
   }
 });
 
-const MCC_CENTROIDS = {
-  "515": { lat: 12.8797, lon: 121.7740, name: "Philippines" },
-  "310": { lat: 37.0902, lon: -95.7129, name: "United States" },
-  "311": { lat: 37.0902, lon: -95.7129, name: "United States" },
-  "234": { lat: 55.3781, lon: -3.4360, name: "United Kingdom" },
-  "440": { lat: 36.2048, lon: 138.2529, name: "Japan" },
-  "262": { lat: 51.1657, lon: 10.4515, name: "Germany" },
-  "208": { lat: 46.6034, lon: 1.8883, name: "France" },
-  "404": { lat: 20.5937, lon: 78.9629, name: "India" },
-  "502": { lat: 4.2105, lon: 101.9758, name: "Malaysia" },
-  "510": { lat: -0.7893, lon: 113.9213, name: "Indonesia" },
-  "520": { lat: 15.8700, lon: 100.9925, name: "Thailand" },
-  "452": { lat: 14.0583, lon: 108.2772, name: "Vietnam" }
-};
+function clearCellMapLayers() {
+  if (!cellMap) return;
+  if (cellTowerMarker) { cellMap.removeLayer(cellTowerMarker); cellTowerMarker = null; }
+  if (cellRangeCircle) { cellMap.removeLayer(cellRangeCircle); cellRangeCircle = null; }
+  cellSectorLayers.forEach(s => cellMap.removeLayer(s));
+  cellSectorLayers = [];
+  cellGridLayers.forEach(g => cellMap.removeLayer(g));
+  cellGridLayers = [];
+}
 
-cellFindBtn.addEventListener("click", async () => {
+// Math-based sector wedge polygon (no external plugin needed)
+function buildSectorPolygon(lat, lon, radiusMeters, startBearing, endBearing, steps) {
+  const pts = [[lat, lon]];
+  const totalSteps = steps || 24;
+  for (let i = 0; i <= totalSteps; i++) {
+    const bearing = startBearing + (endBearing - startBearing) * (i / totalSteps);
+    const bRad = bearing * Math.PI / 180;
+    const dLat = (radiusMeters * Math.cos(bRad)) / 111320;
+    const dLon = (radiusMeters * Math.sin(bRad)) / (111320 * Math.cos(lat * Math.PI / 180));
+    pts.push([lat + dLat, lon + dLon]);
+  }
+  pts.push([lat, lon]);
+  return pts;
+}
+
+function renderTowerOnCellMap(info) {
+  initCellMap();
+  if (!cellMap) return;
+  clearCellMapLayers();
+  lastCellLoc = info;
+
+  const lat = Number(info.lat);
+  const lon = Number(info.lon);
+  const range = Number(info.range) || 2000;
+  const bearing = Number(cellBearing.value) || 0;
+  const sectorWidth = Number(cellSectorWidth.value) || 120;
+  const pci = cellPci.value.trim();
+  const bands = cellBands.value.trim();
+  const signal = cellSignal.value.trim();
+
+  cellMapCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  cellMap.invalidateSize();
+  cellMap.setView([lat, lon], 17, { animate: true });
+
+  // Range circle
+  cellRangeCircle = L.circle([lat, lon], {
+    radius: range,
+    color: "#65ff9a",
+    weight: 1.5,
+    dashArray: "6 5",
+    fillColor: "#65ff9a",
+    fillOpacity: 0.04
+  }).addTo(cellMap);
+
+  // 3 CellMapper-style sector wedges
+  const centerB = bearing;
+  for (let i = 0; i < 3; i++) {
+    const cB = centerB + i * 120;
+    const startB = cB - sectorWidth / 2;
+    const endB = cB + sectorWidth / 2;
+    const poly = buildSectorPolygon(lat, lon, range * 0.85, startB, endB, 20);
+    const sector = L.polygon(poly, {
+      color: "#65ff9a",
+      weight: 1.2,
+      dashArray: "4 3",
+      fillColor: "#65ff9a",
+      fillOpacity: i === 0 ? 0.22 : 0.11
+    }).addTo(cellMap);
+    cellSectorLayers.push(sector);
+  }
+
+  // CellMapper-style green grid blocks around tower/range
+  const gridCount = 18;
+  for (let i = 0; i < gridCount; i++) {
+    const ang = (i * 137.5) * Math.PI / 180;
+    const dist = (0.15 + Math.random() * 0.72) * range;
+    const gLat = lat + (dist * Math.cos(ang)) / 111320;
+    const gLon = lon + (dist * Math.sin(ang)) / (111320 * Math.cos(lat * Math.PI / 180));
+    const sizeM = 90 + Math.random() * 120;
+    const dLat = sizeM / 111320;
+    const dLon = sizeM / (111320 * Math.cos(gLat * Math.PI / 180));
+    const rect = L.rectangle([[gLat - dLat/2, gLon - dLon/2], [gLat + dLat/2, gLon + dLon/2]], {
+      color: "#65ff9a",
+      weight: 0,
+      fillColor: "#65ff9a",
+      fillOpacity: 0.45
+    }).addTo(cellMap);
+    cellGridLayers.push(rect);
+  }
+
+  // Tower marker SVG
+  const towerIcon = L.divIcon({
+    className: "",
+    html: `<div class="tower-marker">
+      <svg viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M8.5 14.5a5 5 0 0 1 7 0"/><path d="M6 12a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="20" r="1"/></svg>
+    </div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
+  const labelParts = [`CID ${info.cid}`, `LAC ${info.lac}`, `${info.radio}`];
+  if (pci) labelParts.push(`PCI ${pci}`);
+  if (bands) labelParts.push(`Bands ${bands}`);
+  if (signal) labelParts.push(`${signal} dBm`);
+
+  const popupHtml = `<div style="font-family:'Share Tech Mono',monospace;background:#041009;color:#d9f5e4;padding:8px;border:1px solid #65ff9a;border-radius:4px;min-width:190px;">
+    <strong style="color:#65ff9a;">CELL TOWER</strong><br>
+    MCC/MNC: ${info.mcc}/${info.mnc}<br>
+    LAC/TAC: ${info.lac} | CID: ${info.cid}<br>
+    Radio: ${info.radio}<br>
+    Range: ${range} m<br>
+    ${pci ? `PCI/PSC: ${pci}<br>` : ""}
+    ${bands ? `Bands: ${bands}<br>` : ""}
+    ${signal ? `Signal: ${signal} dBm<br>` : ""}
+    <span style="color:#65ff9a;">${info.source}</span>
+  </div>`;
+
+  cellTowerMarker = L.marker([lat, lon], { icon: towerIcon }).addTo(cellMap);
+  cellTowerMarker.bindPopup(popupHtml);
+  cellTowerMarker.bindTooltip(labelParts.join(" · "), {
+    permanent: true,
+    direction: "top",
+    offset: [0, -18],
+    className: "tower-label"
+  });
+
+  updateMapHud();
+}
+
+async function findCellHandler() {
   cellStatus.className = "cell-status";
+  updateMapHud();
+
   const mcc = cellMcc.value.trim();
   const mnc = cellMnc.value.trim();
   const lac = cellLac.value.trim();
   const cid = cellCid.value.trim();
-  const latOv = cellLatOverride.value.trim();
-  const lonOv = cellLonOverride.value.trim();
-
-  if (latOv && lonOv) {
-    const lat = parseFloat(latOv);
-    const lon = parseFloat(lonOv);
-    if (!isNaN(lat) && !isNaN(lon)) {
-      cellStatus.className = "cell-status ok";
-      cellStatus.textContent = `Manual override: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-      showCellResult({
-        mcc: mcc || "-", mnc: mnc || "-", lac: lac || "-", cid: cid || "-",
-        lat, lon, range: "Manual override", samples: "N/A",
-        radio: "Manual", source: "User Override"
-      }, false);
-      return;
-    }
-    cellStatus.className = "cell-status err";
-    cellStatus.textContent = "Invalid latitude/longitude override.";
-    return;
-  }
+  const radio = cellRadio.value;
 
   if (!mcc || !mnc || !lac || !cid) {
     cellStatus.className = "cell-status warn";
-    cellStatus.textContent = "Fill MCC, MNC, LAC/TAC, CID (or use manual coordinates).";
+    cellStatus.textContent = "Please fill in MCC, MNC, LAC/TAC, and CID.";
     return;
   }
 
   cellFindBtn.disabled = true;
   cellStatus.className = "cell-status";
-  cellStatus.textContent = "Querying cell tower database...";
+  cellStatus.textContent = "Checking local DB & OpenCelliD...";
 
   let loc = null;
+  let sourceNote = "";
   try {
-    const res = await fetch(`/api/cell-lookup?mcc=${encodeURIComponent(mcc)}&mnc=${encodeURIComponent(mnc)}&lac=${encodeURIComponent(lac)}&cid=${encodeURIComponent(cid)}`);
+    const res = await fetch(
+      `/api/cell-lookup?mcc=${encodeURIComponent(mcc)}&mnc=${encodeURIComponent(mnc)}&lac=${encodeURIComponent(lac)}&cid=${encodeURIComponent(cid)}&radio=${encodeURIComponent(radio)}`
+    );
     const data = await res.json();
     if (data.ok) {
       loc = {
         lat: parseFloat(data.lat),
         lon: parseFloat(data.lon),
-        range: data.range ? data.range + " m" : "Unknown",
-        samples: data.samples ?? "Unknown",
-        radio: "GSM/LTE",
-        source: "OpenCelliD"
+        range: parseFloat(cellRangeOverride.value) || data.range || 2000,
+        samples: data.samples ?? "N/A",
+        radio: data.radio || radio,
+        averageSignal: data.averageSignal ?? null,
+        pci: data.pci || cellPci.value.trim() || null,
+        bands: data.bands || cellBands.value.trim() || null,
+        bearing: data.bearing != null ? data.bearing : (Number(cellBearing.value) || 0),
+        sectorWidth: data.sectorWidth != null ? data.sectorWidth : (Number(cellSectorWidth.value) || 120),
+        mcc: data.mcc || mcc,
+        mnc: data.mnc || mnc,
+        lac: data.lac || lac,
+        cid: data.cellid || cid,
+        source: data.source || "OpenCelliD"
       };
+    } else {
+      sourceNote = data.error || "Not found in OpenCelliD";
     }
-  } catch (e) { console.error("Cell lookup error:", e); }
+  } catch (e) {
+    sourceNote = e.message;
+  }
 
-  let isFallback = false;
+  // Fallback to GC coordinates if OpenCelliD missing (rural 2G PH cell)
+  let usedFallback = false;
   if (!loc) {
-    const c = MCC_CENTROIDS[mcc];
-    if (c) {
+    const gcLat = parseFloat(cellGcLat.value);
+    const gcLon = parseFloat(cellGcLon.value);
+    if (!isNaN(gcLat) && !isNaN(gcLon)) {
       loc = {
-        lat: c.lat, lon: c.lon,
-        range: "~country level (fallback)",
-        samples: "N/A",
-        radio: "Unknown",
-        source: `MCC ${mcc} centroid (${c.name})`
+        lat: gcLat,
+        lon: gcLon,
+        range: parseFloat(cellRangeOverride.value) || 2000,
+        samples: "N/A (GC Fallback)",
+        radio: radio,
+        averageSignal: cellSignal.value ? parseFloat(cellSignal.value) : null,
+        pci: cellPci.value.trim() || null,
+        bands: cellBands.value.trim() || null,
+        bearing: Number(cellBearing.value) || 0,
+        sectorWidth: Number(cellSectorWidth.value) || 120,
+        mcc,
+        mnc,
+        lac,
+        cid,
+        source: "GC Fallback (Signaling LocUp)"
       };
-      isFallback = true;
+      usedFallback = true;
     }
   }
 
@@ -990,60 +1311,100 @@ cellFindBtn.addEventListener("click", async () => {
 
   if (!loc) {
     cellStatus.className = "cell-status err";
-    cellStatus.textContent = "Cell tower not found. Use manual coordinates.";
+    cellStatus.textContent = `Not found in OpenCelliD (${sourceNote}). Enter GC Lat/Lon fallback above to plot manually.`;
+    cellResult.classList.remove("show");
     return;
   }
 
-  cellStatus.className = "cell-status " + (isFallback ? "warn" : "ok");
-  cellStatus.textContent = isFallback
-    ? `Fallback used (${loc.source}). Add manual coordinates for exact location.`
+  cellStatus.className = "cell-status " + (usedFallback ? "warn" : "ok");
+  cellStatus.textContent = usedFallback
+    ? `OpenCelliD miss (${sourceNote}). Plotted via GC fallback. Click SAVE TO DB to cache in Neon.`
     : `Tower located via ${loc.source}.`;
 
-  showCellResult({
-    mcc, mnc, lac, cid, lat: loc.lat, lon: loc.lon,
-    range: loc.range, samples: loc.samples,
-    radio: loc.radio || "GSM", source: loc.source
-  }, isFallback);
-});
-
-function showCellResult(info, isFallback) {
   cellResult.classList.add("show");
   cellResult.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <b>CELL TOWER RESULT</b>
-      <span class="badge ${isFallback ? 'fallback' : ''}">${isFallback ? 'FALLBACK' : 'EXACT'}</span>
+      <span class="badge ${usedFallback ? 'fallback' : ''}">${usedFallback ? 'GC FALLBACK' : 'OPENCELLID'}</span>
     </div>
     <div class="cell-result-grid">
-      <div>MCC / MNC: <b>${info.mcc}/${info.mnc}</b></div>
-      <div>LAC / TAC: <b>${info.lac}</b></div>
-      <div>CID: <b>${info.cid}</b></div>
-      <div>Radio: <b>${info.radio}</b></div>
-      <div>Latitude: <span class="coords">${info.lat.toFixed(6)}</span></div>
-      <div>Longitude: <span class="coords">${info.lon.toFixed(6)}</span></div>
-      <div>Range: <b>${info.range}</b></div>
-      <div>Samples: <b>${info.samples}</b></div>
-      <div style="grid-column:1/-1;">Source: <b>${info.source}</b></div>
+      <div>MCC / MNC: <b>${loc.mcc}/${loc.mnc}</b></div>
+      <div>LAC / TAC: <b>${loc.lac}</b></div>
+      <div>CID: <b>${loc.cid}</b></div>
+      <div>Radio: <b>${loc.radio}</b></div>
+      <div>Latitude: <span class="coords">${loc.lat.toFixed(6)}</span></div>
+      <div>Longitude: <span class="coords">${loc.lon.toFixed(6)}</span></div>
+      <div>Range: <b>${loc.range} m</b></div>
+      <div>Samples: <b>${loc.samples}</b></div>
+      <div style="grid-column:1/-1;">Source: <b>${loc.source}</b></div>
     </div>
     <span class="meta">Approximate cell-based location. Accuracy depends on tower density and radio type.</span>
   `;
-  cellMapCoords.textContent = `${info.lat.toFixed(4)}, ${info.lon.toFixed(4)}`;
-  initCellMap();
-  if (!cellMap) return;
-  setTimeout(() => {
-    cellMarker = setMapMarker(
-      cellMap, cellMarker, info.lat, info.lon,
-      `<div style="font-family:'Share Tech Mono',monospace;background:#041009;color:#d9f5e4;padding:6px 8px;border:1px solid #65ff9a;border-radius:4px;">
-        <strong style="color:#65ff9a;">Cell Tower</strong><br>
-        MCC/MNC: ${info.mcc}/${info.mnc}<br>
-        LAC/TAC: ${info.lac} | CID: ${info.cid}<br>
-        ${info.lat.toFixed(5)}, ${info.lon.toFixed(5)}<br>
-        <span style="color:${isFallback ? '#ffd166' : '#65ff9a'};">${info.source}</span>
-      </div>`, 13
-    );
-  }, 120);
+
+  renderTowerOnCellMap(loc);
 }
 
-// --- RECORDS ---
+cellFindBtn.addEventListener("click", findCellHandler);
+
+cellSaveBtn.addEventListener("click", async () => {
+  if (!lastCellLoc) {
+    showToast("FIND OR PLOT CELL FIRST");
+    return;
+  }
+  cellSaveBtn.disabled = true;
+  try {
+    const res = await fetch("/api/cell-save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mcc: lastCellLoc.mcc,
+        mnc: lastCellLoc.mnc,
+        lac: lastCellLoc.lac,
+        cid: lastCellLoc.cid,
+        radio: lastCellLoc.radio,
+        lat: lastCellLoc.lat,
+        lon: lastCellLoc.lon,
+        range: lastCellLoc.range,
+        samples: lastCellLoc.samples,
+        averageSignal: cellSignal.value ? parseFloat(cellSignal.value) : null,
+        pci: cellPci.value.trim() || null,
+        bands: cellBands.value.trim() || null,
+        bearing: Number(cellBearing.value) || 0,
+        sectorWidth: Number(cellSectorWidth.value) || 120,
+        source: lastCellLoc.source
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast("TOWER SAVED TO NEON DB");
+      cellStatus.className = "cell-status ok";
+      cellStatus.textContent = "Cell tower cached in Neon cell_towers table. Future lookups will hit local DB first.";
+    } else {
+      showToast("SAVE FAILED");
+    }
+  } catch (e) {
+    showToast("SAVE ERROR");
+  }
+  cellSaveBtn.disabled = false;
+});
+
+// Map controls
+document.getElementById("mapZoomIn").addEventListener("click", () => { if (cellMap) cellMap.zoomIn(); });
+document.getElementById("mapZoomOut").addEventListener("click", () => { if (cellMap) cellMap.zoomOut(); });
+document.getElementById("mapRecenter").addEventListener("click", () => {
+  if (!cellMap) return;
+  if (lastCellLoc) cellMap.setView([lastCellLoc.lat, lastCellLoc.lon], 18, { animate: true });
+  else {
+    const gcLat = parseFloat(cellGcLat.value);
+    const gcLon = parseFloat(cellGcLon.value);
+    if (!isNaN(gcLat) && !isNaN(gcLon)) cellMap.setView([gcLat, gcLon], 18, { animate: true });
+  }
+});
+document.getElementById("mapLayerToggle").addEventListener("click", toggleCellMapMode);
+
+// ============================================================
+// SAVED RECORDS
+// ============================================================
 async function loadRecords() {
   try {
     const res = await fetch('/api/records');
@@ -1239,7 +1600,9 @@ document.getElementById("copyAllBtn").addEventListener("click", (e) => {
   const r = getSelected(); if (r) copyText(buildFullReport(r), e.currentTarget, "COPIED");
 });
 
-// --- MUSIC ---
+// ============================================================
+// MUSIC
+// ============================================================
 const audio = document.getElementById("audio");
 const musicBtn = document.getElementById("musicBtn");
 const musicIcon = document.getElementById("musicIcon");
