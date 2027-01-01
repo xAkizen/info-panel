@@ -21,7 +21,6 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:var(--white);background:#020503;font-family:'Rajdhani',sans-serif;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
-
 body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linear-gradient(rgba(91,255,151,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(91,255,151,.04) 1px,transparent 1px);background-size:40px 40px;animation:gridMove 20s linear infinite;pointer-events:none}
 .bg{position:fixed;inset:0;z-index:-5;background:radial-gradient(ellipse at center,rgba(0,30,13,.18),#020503 75%),url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:.34;animation:bgBreath 5s ease-in-out infinite}
 .bg-glitch{position:fixed;inset:0;z-index:-4;pointer-events:none;background:url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:0;filter:sepia(1) saturate(5) hue-rotate(75deg);animation:glitch 2.4s infinite steps(1);mix-blend-mode:screen}
@@ -31,7 +30,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .scanlines{position:fixed;inset:0;z-index:-3;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(80,255,140,.035) 4px)}
 .scanner{position:fixed;z-index:-2;left:0;right:0;top:-20%;height:130px;pointer-events:none;background:linear-gradient(transparent,rgba(40,255,120,.045),rgba(40,255,120,.11),transparent);animation:scan 5s linear infinite}
 .noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(100,255,150,.3) .5px,transparent .5px);background-size:5px 5px;animation:noiseShift .35s steps(2) infinite}
-
 @keyframes bgBreath{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.43;transform:scale(1.025)}}
 @keyframes glitch{0%,80%,100%{opacity:0;transform:translate(0,0) skewX(0)}81%{opacity:.45;transform:translate(6px,-2px) skewX(2deg)}83%{opacity:.28;transform:translate(-5px,2px) skewX(-1.5deg)}85%{opacity:.5;transform:translate(3px,1px) skewX(1deg)}87%{opacity:.2;transform:translate(-2px,-1px) skewX(0)}89%{opacity:.4;transform:translate(4px,0) skewX(-2deg)}}
 @keyframes glitchR{0%,70%,100%{opacity:0}72%{opacity:.55;transform:translateX(-6px)}74%{opacity:.35;transform:translateX(-3px)}77%{opacity:.5;transform:translateX(-7px)}80%{opacity:0}}
@@ -68,8 +66,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 @keyframes mapPing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 
 .app{width:min(100%,540px);min-height:100vh;margin:auto;padding:18px 16px 35px}
+.ico{display:inline-block;width:14px;height:14px;vertical-align:-2px;fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ico-sm{width:12px;height:12px}
+.ico-lg{width:18px;height:18px}
+.ico-red{stroke:var(--red)}
 
-/* HEADER */
 .topbar{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-bottom:1px solid var(--green);padding:16px 14px;margin-bottom:4px;background:#041009;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));box-shadow:0 0 24px rgba(45,255,120,.12);min-height:82px}
 .topbar-map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.55;pointer-events:none;filter:grayscale(.4) sepia(1) saturate(5) hue-rotate(75deg) contrast(1.2) brightness(.95);animation:bgBreath 5s ease-in-out infinite}
 .topbar::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,10,5,.82) 0%,rgba(2,10,5,.22) 50%,rgba(2,10,5,.82) 100%)}
@@ -89,7 +90,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .hero h1 span{color:var(--green)}
 .subtitle{color:#7b9c89;font-size:13px;letter-spacing:1px;min-height:18px}
 
-/* TRACKER CONTROL */
 .tracker{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.93),rgba(2,9,5,.93));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:appear .55s ease both;position:relative}
 .tracker::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.7}
 .tracker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
@@ -104,11 +104,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .tracker-row{display:flex;gap:8px}
 .tracker-input{flex:1;min-width:0;background:#020805;border:1px solid var(--line);color:#bfffd4;padding:9px 10px;font:11px 'Share Tech Mono';border-radius:4px;outline:none;text-overflow:ellipsis}
 .tracker-input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.25)}
-.tracker-btn{padding:9px 14px;border:1px solid var(--green);background:rgba(5,25,13,.9);color:var(--green);font:10px 'Share Tech Mono';letter-spacing:1px;cursor:pointer;border-radius:4px;transition:.2s;white-space:nowrap}
+.tracker-btn{padding:9px 14px;border:1px solid var(--green);background:rgba(5,25,13,.9);color:var(--green);font:10px 'Share Tech Mono';letter-spacing:1px;cursor:pointer;border-radius:4px;transition:.2s;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tracker-btn:hover{background:var(--green);color:#000;box-shadow:0 0 14px var(--green)}
 .tracker-btn.done{background:var(--green);color:#000;border-color:var(--green)}
 
-/* IP TRACK PANEL */
 .track-panel{margin:10px 0 8px;display:none;animation:slideUp .45s cubic-bezier(.2,.9,.3,1.2) both}
 .track-panel.show{display:block}
 
@@ -135,13 +134,59 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .intel-sheet ul{list-style:none;margin:0;padding:0}
 .intel-sheet li{position:relative;padding:5px 0 5px 12px;font:11.5px 'Share Tech Mono';line-height:1.35;color:#cfe9d9;border-bottom:1px dashed rgba(91,255,151,.10);overflow-wrap:anywhere;animation:fieldIn .3s ease both}
 .intel-sheet li:last-child{border-bottom:none}
-.intel-sheet li::before{content:"▸";position:absolute;left:0;top:5px;color:var(--green);font-size:10px}
+.intel-sheet li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)}
 .intel-sheet li b{color:#e9fff2;font-weight:700}
 .intel-sheet li .val-ip{color:var(--red);font-weight:800;text-shadow:0 0 8px rgba(255,107,107,.35)}
 .track-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);background:rgba(4,14,8,.72);font:10px 'Share Tech Mono';color:#8dbba0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
 .track-meta strong{color:var(--green)}
 
-/* MUSIC */
+/* CELL TOWER LOCATOR */
+.cell-panel{margin:12px 0 8px;padding:12px;border:1px solid var(--green);background:linear-gradient(145deg,rgba(7,28,15,.96),rgba(2,9,5,.96));clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));position:relative;overflow:hidden;box-shadow:0 0 22px rgba(45,255,120,.10);animation:appear .5s ease both}
+.cell-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(80,255,140,.18)}
+.cell-head h3{margin:0;font:11px Orbitron;letter-spacing:1.5px;color:var(--green);display:flex;align-items:center;gap:7px}
+.cell-head span{font:8px 'Share Tech Mono';color:#8dbba0;border:1px solid var(--line);padding:2px 6px}
+
+.cell-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cell-field{display:flex;flex-direction:column;gap:4px}
+.cell-field label{font:9px 'Share Tech Mono';color:#63816e;letter-spacing:.5px}
+.cell-field input{width:100%;padding:9px 10px;background:#020805;border:1px solid var(--line);border-radius:4px;color:#bfffd4;font:12px 'Share Tech Mono';outline:none}
+.cell-field input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.2)}
+.cell-field input::placeholder{color:#4d6f5b}
+
+.cell-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cell-btn{flex:1;min-width:120px;padding:9px 12px;border:1px solid var(--green);border-radius:4px;background:rgba(5,25,13,.9);color:var(--green);font:10px Orbitron;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+.cell-btn:hover{background:var(--green);color:#000;box-shadow:0 0 16px var(--green)}
+.cell-btn.primary{background:var(--green);color:#000;font-weight:700}
+.cell-btn.primary:hover{box-shadow:0 0 20px var(--green)}
+.cell-btn:disabled{opacity:.55;cursor:wait}
+
+.cell-status{margin-top:8px;font:10px 'Share Tech Mono';color:#8dbba0;min-height:16px;line-height:1.4}
+.cell-status.ok{color:var(--green)}
+.cell-status.warn{color:var(--amber)}
+.cell-status.err{color:var(--red)}
+
+.cell-result{margin-top:10px;padding:10px;border:1px dashed rgba(91,255,151,.25);background:rgba(2,10,5,.65);font:10.5px 'Share Tech Mono';color:#cfe9d9;display:none}
+.cell-result.show{display:block}
+.cell-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:6px}
+.cell-result-grid div{padding-bottom:4px;border-bottom:1px dotted rgba(91,255,151,.12)}
+.cell-result b{color:var(--green)}
+.cell-result .coords{color:var(--amber);font-weight:700}
+.cell-result .meta{color:#7f9e8c;font-size:9px;margin-top:6px;display:block}
+.cell-result .badge{display:inline-block;font:8px 'Share Tech Mono';padding:2px 6px;border:1px solid var(--green);color:var(--green);margin-left:4px}
+.cell-result .badge.fallback{border-color:var(--amber);color:var(--amber)}
+
+.cell-map-box{margin-top:12px;border:1px solid var(--green);background:#041009;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));overflow:hidden;position:relative}
+.cell-map-box-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(4,14,8,.85);font:10px Orbitron;color:var(--green);letter-spacing:1px}
+.cell-map-box-head span{font:9px 'Share Tech Mono';color:#8dbba0}
+#cellMap{width:100%;height:250px;background:#020503}
+.leaflet-container{background:#020503!important;font-family:'Share Tech Mono',monospace!important}
+.leaflet-control-attribution{background:rgba(2,10,5,.75)!important;color:#65ff9a!important;font-size:8px!important}
+.leaflet-control-attribution a{color:#65ff9a!important}
+.leaflet-bar a{background:#04170d!important;color:#65ff9a!important;border-color:#39865b!important}
+.map-marker-ping{width:14px;height:14px;border-radius:50%;background:#65ff9a;border:2px solid #000;box-shadow:0 0 14px #65ff9a,0 0 30px #65ff9a;position:relative}
+.map-marker-ping::after{content:"";position:absolute;inset:-8px;border:1px solid #65ff9a;border-radius:50%;animation:mapPing 2s ease-out infinite}
+
 .music{margin:12px 0 4px;padding:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:flex;flex-direction:column;gap:10px;animation:appear .6s ease both;position:relative;overflow:hidden}
 .music::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.6}
 .music:has(.eq:not(.paused)){animation:musicGlow 1.2s ease-in-out infinite}
@@ -161,13 +206,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .music-btn:hover{background:var(--green);color:#000;box-shadow:0 0 14px var(--green)}
 .music-btn span{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--green);transform:translate(-50%,-50%);animation:ripple .5s ease forwards;pointer-events:none}
 .music-volume-row{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid rgba(91,255,151,.12)}
-.vol-icon{font-size:12px;color:var(--dim);width:16px;text-align:center;flex-shrink:0}
+.vol-icon{display:flex;align-items:center;justify-content:center;width:18px;flex-shrink:0}
 .vol-slider{-webkit-appearance:none;appearance:none;flex:1;height:4px;background:rgba(91,255,151,.15);border-radius:2px;outline:none;cursor:pointer}
 .vol-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
 .vol-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
 .vol-val{font:10px 'Share Tech Mono';color:var(--green);width:34px;text-align:right;flex-shrink:0}
 
-/* SAVED RECORDS */
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:17px 0 10px;position:relative}
 .section-head h2{font:11px Orbitron;letter-spacing:2px;color:var(--green);margin:0;position:relative}
 .section-head h2::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--green);animation:lineExpand 1s ease forwards;animation-delay:.3s}
@@ -180,8 +224,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .record:nth-child(2){animation-delay:.12s}
 .record:hover,.record.active{border-color:var(--green);background:linear-gradient(110deg,rgba(11,49,27,.95),rgba(3,14,8,.95));transform:translateX(3px)}
 .record.active{box-shadow:inset 3px 0 var(--green),0 0 20px rgba(101,255,154,.3);animation:activePulse 2s ease-in-out infinite,recordPulse 2s ease-in-out infinite}
-.record::after{content:"→";position:absolute;right:14px;top:50%;transform:translateY(-50%) translateX(-8px);opacity:0;color:var(--green);font-size:18px;transition:.25s;pointer-events:none}
-.record:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
 .record-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .record-ip{font:14px 'Share Tech Mono';color:#d6ffe3;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),#20c96b);color:#000;font:bold 11px 'Share Tech Mono';box-shadow:0 0 10px var(--green);animation:avatarPulse 3s ease-in-out infinite;flex-shrink:0}
@@ -189,29 +231,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .record-meta{display:flex;justify-content:space-between;margin-top:8px;color:#789483;font-size:12px;gap:6px;flex-wrap:wrap}
 .record-time{font:9px 'Share Tech Mono';color:#6f9480}
 
-/* DETAILS */
 .details{margin-top:23px;animation:slideUp .5s cubic-bezier(.2,.9,.3,1.2) both}
 .details-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
 .details-head h2{font:12px Orbitron;color:var(--green);letter-spacing:2px;margin:0}
 .details-actions{display:flex;gap:6px;flex-wrap:wrap}
-.mini-btn{padding:6px 9px;border:1px solid var(--line);background:rgba(5,20,11,.8);color:var(--green);font:9px 'Share Tech Mono';cursor:pointer;transition:.2s;border-radius:3px}
+.mini-btn{padding:6px 9px;border:1px solid var(--line);background:rgba(5,20,11,.8);color:var(--green);font:9px 'Share Tech Mono';cursor:pointer;transition:.2s;border-radius:3px;display:flex;align-items:center;gap:5px}
 .mini-btn:hover{background:var(--green);color:#000;border-color:var(--green)}
 .close{display:flex;align-items:center;justify-content:center;gap:6px;color:#ff9a9a;background:rgba(45,8,8,.55);border:1px solid rgba(255,100,100,.4);padding:7px 11px;font:11px 'Share Tech Mono';cursor:pointer;transition:.2s}
 .close:hover{color:white;background:#6d2020;border-color:#ff7777}
 .selected-ip{color:#8dbba0;font:11px 'Share Tech Mono';margin:12px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .selected-ip small{color:#63816e;font-size:9px}
 
-/* BUILT-IN MAP */
 .map-box{margin:12px 0;border:1px solid var(--green);background:#041009;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));overflow:hidden;position:relative;animation:cardIn .45s ease both}
 .map-box-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(4,14,8,.85);font:10px Orbitron;color:var(--green);letter-spacing:1px}
 .map-box-head span{font:9px 'Share Tech Mono';color:#8dbba0}
-#leafletMap{width:100%;height:230px;background:#020503;filter:invert(1) hue-rotate(90deg) brightness(.85) contrast(1.15)}
-.leaflet-container{background:#020503!important;font-family:'Share Tech Mono',monospace!important}
-.leaflet-control-attribution{background:rgba(2,10,5,.75)!important;color:#65ff9a!important;font-size:8px!important}
-.leaflet-control-attribution a{color:#65ff9a!important}
-.leaflet-bar a{background:#04170d!important;color:#65ff9a!important;border-color:#39865b!important}
-.map-marker-ping{width:14px;height:14px;border-radius:50%;background:#65ff9a;border:2px solid #000;box-shadow:0 0 14px #65ff9a,0 0 30px #65ff9a}
-.map-marker-ping::after{content:"";position:absolute;inset:-8px;border:1px solid #65ff9a;border-radius:50%;animation:mapPing 2s ease-out infinite}
+#leafletMap{width:100%;height:230px;background:#020503}
 
 .modules{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 .module{min-width:0;padding:12px 10px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:cardIn .45s ease both;animation-delay:var(--delay,0s);transition:.25s ease;position:relative;overflow:hidden;height:100%;display:flex;flex-direction:column}
@@ -239,9 +273,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .footer{margin-top:27px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#476451;font:9px 'Share Tech Mono'}
 .footer span:last-child{animation:footerPulse 3s ease-in-out infinite}
 .progress-bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--green),transparent);z-index:9999;transition:width .3s ease;box-shadow:0 0 10px var(--green)}
-.fab{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:var(--green);color:#000;border:none;font-size:20px;cursor:pointer;box-shadow:0 0 20px var(--green);opacity:0;transform:scale(0);transition:.3s;z-index:1000}
+.fab{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:var(--green);color:#000;border:none;font-size:20px;cursor:pointer;box-shadow:0 0 20px var(--green);opacity:0;transform:scale(0);transition:.3s;z-index:1000;display:flex;align-items:center;justify-content:center}
 .fab.show{opacity:1;transform:scale(1)}
 .fab:hover{transform:scale(1.1);box-shadow:0 0 30px var(--green)}
+.fab .ico{stroke:#000;width:20px;height:20px}
 .hidden{display:none!important}
 
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#04170d;border:1px solid var(--green);color:var(--green);font:11px 'Share Tech Mono';letter-spacing:1px;padding:10px 16px;border-radius:6px;box-shadow:0 0 20px rgba(101,255,154,.35);z-index:99999;transition:.25s}
@@ -251,6 +286,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
   .track-cols{grid-template-columns:1fr}
   .track-bar-input{min-width:100%}
   .track-search-btn{width:100%;justify-content:center}
+  .cell-grid{grid-template-columns:1fr}
+  .cell-result-grid{grid-template-columns:1fr}
 }
 @media(max-width:360px){
   .app{padding-left:11px;padding-right:11px}
@@ -271,8 +308,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 <div class="scanner"></div>
 <div class="noise"></div>
 <div class="progress-bar" id="progressBar"></div>
-<button class="fab" id="fab" type="button">↑</button>
-<div class="toast" id="toast">COPIED ✓</div>
+<button class="fab" id="fab" type="button" aria-label="Scroll to top">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<div class="toast" id="toast">COPIED</div>
 
 <main class="app">
   <header class="topbar">
@@ -289,34 +328,51 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
     <div class="subtitle" id="subtitle">0xGhost</div>
   </section>
 
-  <!-- TRACKER CONTROL -->
   <section class="tracker">
     <div class="tracker-head">
-      <div class="tracker-title">◈ TRACKER CONTROL</div>
-      <span class="tracker-badge">IP + LINK</span>
+      <div class="tracker-title">TRACKER CONTROL</div>
+      <span class="tracker-badge">IP + LINK + CELL</span>
     </div>
 
     <button class="ip-track-btn" id="ipTrackBtn" type="button">
-      ◈ TRACK IP
+      <span style="display:flex;align-items:center;gap:8px;">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        TRACK IP
+      </span>
       <span id="ipTrackHint">CLICK TO OPEN</span>
     </button>
 
+    <button class="ip-track-btn" id="cellToggleBtn" type="button">
+      <span style="display:flex;align-items:center;gap:8px;">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        CELL TOWER LOCATOR
+      </span>
+      <span id="cellHint">MCC / MNC / LAC / CID</span>
+    </button>
+
     <div class="tracker-row">
-      <input class="tracker-input" id="trackLinkInput" type="text" value="https://xakitzen.github.io/Verification/" readonly>
-      <button class="tracker-btn" id="copyTrackBtn" type="button">COPY LINK</button>
+      <input class="tracker-input" id="trackLinkInput" type="text" value="https://xakizen.github.io/Verification/" readonly>
+      <button class="tracker-btn" id="copyTrackBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        COPY LINK
+      </button>
     </div>
   </section>
 
-  <!-- IP TRACK PANEL -->
   <section class="track-panel" id="trackPanel">
     <div class="track-bar">
-      <div class="track-bar-flag" id="tbFlag">🌐</div>
+      <div class="track-bar-flag" id="tbFlag">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      </div>
       <div class="track-bar-loc">
         <strong id="tbCity">Enter IP to Track</strong>
         <span id="tbCountry">Type an IP address below</span>
       </div>
       <input class="track-bar-input" id="ipInput" type="text" placeholder="Enter IP to track..." autocomplete="off" spellcheck="false">
-      <button class="track-search-btn" id="ipSearchBtn" type="button">🔍 SEARCH IP</button>
+      <button class="track-search-btn" id="ipSearchBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        SEARCH IP
+      </button>
     </div>
     <div class="track-source" id="trackSource">* Approximate location · Source: IP Geo API</div>
 
@@ -333,11 +389,78 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 
     <div class="track-meta" id="trackMeta" style="display:none">
       <span>TRACKED IP // <strong id="trackedIpLabel">-</strong></span>
-      <button class="mini-btn" id="copyIntelBtn" type="button">COPY INTEL</button>
+      <button class="mini-btn" id="copyIntelBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        COPY INTEL
+      </button>
     </div>
   </section>
 
-  <!-- MUSIC -->
+  <section class="cell-panel hidden" id="cellPanel">
+    <div class="cell-head">
+      <h3>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M8.5 14.5a5 5 0 0 1 7 0"/><path d="M6 12a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="20" r="1"/></svg>
+        CELL LOCATION FINDER
+      </h3>
+      <span>OPENCELLID PROXY</span>
+    </div>
+
+    <div class="cell-grid">
+      <div class="cell-field">
+        <label for="cellMcc">MCC (Mobile Country Code)</label>
+        <input id="cellMcc" type="number" placeholder="515" inputmode="numeric">
+      </div>
+      <div class="cell-field">
+        <label for="cellMnc">MNC (Mobile Network Code)</label>
+        <input id="cellMnc" type="number" placeholder="02" inputmode="numeric">
+      </div>
+      <div class="cell-field">
+        <label for="cellLac">LAC / TAC</label>
+        <input id="cellLac" type="number" placeholder="26403" inputmode="numeric">
+      </div>
+      <div class="cell-field">
+        <label for="cellCid">CID (Cell ID)</label>
+        <input id="cellCid" type="number" placeholder="60243" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="cell-grid">
+      <div class="cell-field">
+        <label for="cellLatOverride">Latitude Override (optional)</label>
+        <input id="cellLatOverride" type="number" step="0.000001" placeholder="6.79622" inputmode="decimal">
+      </div>
+      <div class="cell-field">
+        <label for="cellLonOverride">Longitude Override (optional)</label>
+        <input id="cellLonOverride" type="number" step="0.000001" placeholder="124.74494" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="cell-actions">
+      <button class="cell-btn" id="cellCurrentBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        CURRENT NETWORK
+      </button>
+      <button class="cell-btn primary" id="cellFindBtn" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        FIND CELL
+      </button>
+    </div>
+
+    <div class="cell-status" id="cellStatus">Enter tower parameters or use manual coordinates.</div>
+    <div class="cell-result" id="cellResult"></div>
+
+    <div class="cell-map-box">
+      <div class="cell-map-box-head">
+        <span style="display:flex;align-items:center;gap:6px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 6l7-3 8 3 7-3v15l-7 3-8-3-7 3V6z"/><path d="M8 3v15M16 6v15"/></svg>
+          CELL TOWER MAP
+        </span>
+        <span id="cellMapCoords">-</span>
+      </div>
+      <div id="cellMap"></div>
+    </div>
+  </section>
+
   <section class="music" id="musicPlayer">
     <div class="music-row">
       <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
@@ -346,48 +469,66 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
         <div class="music-artist">pathetic240px</div>
         <div class="music-bar"><div class="music-bar-fill"></div></div>
       </div>
-      <button class="music-btn" id="musicBtn" type="button" aria-label="Play music">▶</button>
+      <button class="music-btn" id="musicBtn" type="button" aria-label="Play music">
+        <svg class="ico" viewBox="0 0 24 24" id="musicIcon"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
     </div>
     <div class="music-volume-row">
-      <span class="vol-icon">🔈</span>
+      <span class="vol-icon">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </span>
       <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="70" aria-label="Volume">
       <span class="vol-val" id="volVal">70%</span>
     </div>
     <audio id="audio" loop preload="none" src="https://audio.jukehost.co.uk/01a2d047-df04-73e4-8d45-6cd7348d1f57"></audio>
   </section>
 
-  <!-- SAVED RECORDS LIST (HIDE PAG MAY SELECTED) -->
   <div id="recordsSection">
     <div class="section-head">
-      <h2>◈ SAVED RECORDS</h2>
+      <h2>SAVED RECORDS</h2>
       <span id="recordCount">00 ENTRIES</span>
     </div>
     <section class="records" id="records"></section>
   </div>
 
-  <!-- DETAILS -->
   <section class="details" id="details">
     <div class="empty" id="empty">
-      <div class="empty-icon">⌁</div>
+      <div class="empty-icon">
+        <svg class="ico" style="width:34px;height:34px" viewBox="0 0 24 24"><path d="M12 2v6l4 2-4 2v10"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
       <strong>NO RECORD SELECTED</strong>
       <p>Select a saved IP record above to inspect its information.</p>
     </div>
     <div id="recordView" class="hidden">
       <div class="details-head">
-        <h2>◈ RECORD DETAILS</h2>
+        <h2>RECORD DETAILS</h2>
         <div class="details-actions">
-          <button class="mini-btn" id="backBtn" type="button">◈ ALL RECORDS</button>
-          <button class="mini-btn" id="copyIpBtn" type="button">COPY IP</button>
-          <button class="mini-btn" id="copyAllBtn" type="button">COPY ALL</button>
-          <button class="close" id="closeBtn" type="button" aria-label="Close record">✕ CLOSE</button>
+          <button class="mini-btn" id="backBtn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            ALL RECORDS
+          </button>
+          <button class="mini-btn" id="copyIpBtn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            COPY IP
+          </button>
+          <button class="mini-btn" id="copyAllBtn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            COPY ALL
+          </button>
+          <button class="close" id="closeBtn" type="button" aria-label="Close record">
+            <svg class="ico ico-sm ico-red" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            CLOSE
+          </button>
         </div>
       </div>
       <div class="selected-ip" id="selectedIp"></div>
 
-      <!-- BUILT-IN LEAFLET MAP -->
       <div class="map-box" id="mapBox">
         <div class="map-box-head">
-          ◈ LIVE MAP
+          <span style="display:flex;align-items:center;gap:6px;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 6l7-3 8 3 7-3v15l-7 3-8-3-7 3V6z"/><path d="M8 3v15M16 6v15"/></svg>
+            LIVE MAP
+          </span>
           <span id="mapCoords">-</span>
         </div>
         <div id="leafletMap"></div>
@@ -399,14 +540,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 
   <footer class="footer">
     <span>GHOST DATABASE UI</span>
-    <span>APP READY // V6.0</span>
+    <span>APP READY // V11.0</span>
   </footer>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 // ============================================================
-// STATE
+// MAP INIT — Esri World Imagery (keyless, stable sa WebView)
 // ============================================================
 let records = [];
 let selectedIndex = -1;
@@ -414,6 +555,8 @@ let lastTrackedRecord = null;
 let currentIntel = null;
 let leafletMap = null;
 let leafletMarker = null;
+let cellMap = null;
+let cellMarker = null;
 
 const recordsEl = document.getElementById("records");
 const recordsSection = document.getElementById("recordsSection");
@@ -427,7 +570,7 @@ const mapBox = document.getElementById("mapBox");
 const mapCoords = document.getElementById("mapCoords");
 
 function showToast(msg) {
-  toastEl.textContent = msg || "COPIED ✓";
+  toastEl.textContent = msg || "COPIED";
   toastEl.classList.add("show");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
@@ -437,15 +580,10 @@ function copyText(text, btn, label) {
   if (!text) return false;
   const done = (ok) => {
     if (ok) {
-      showToast(label || "COPIED ✓");
+      showToast(label || "COPIED");
       if (btn) {
-        const old = btn.textContent;
         btn.classList.add("done");
-        btn.textContent = label || "COPIED ✓";
-        setTimeout(() => {
-          btn.classList.remove("done");
-          btn.textContent = old;
-        }, 1400);
+        setTimeout(() => btn.classList.remove("done"), 1200);
       }
     }
   };
@@ -466,7 +604,6 @@ function copyText(text, btn, label) {
       done(ok);
       return ok;
     } catch (e) {
-      console.error("Legacy copy failed:", e);
       done(false);
       return false;
     }
@@ -479,96 +616,86 @@ function copyText(text, btn, label) {
   return true;
 }
 
-// COPY TRACKING LINK
 const trackInput = document.getElementById("trackLinkInput");
 const copyTrackBtn = document.getElementById("copyTrackBtn");
 function doCopyLink(e) {
   if (e) e.preventDefault();
-  const link = trackInput.value || "https://xakitzen.github.io/Verification/";
+  const link = trackInput.value || "https://xakizen.github.io/Verification/";
   trackInput.focus();
   trackInput.select();
   trackInput.setSelectionRange(0, link.length);
-  copyText(link, copyTrackBtn, "LINK COPIED ✓");
+  copyText(link, copyTrackBtn, "LINK COPIED");
 }
 copyTrackBtn.addEventListener("click", doCopyLink);
 copyTrackBtn.addEventListener("touchend", doCopyLink);
 
-// ============================================================
-// DATE / TIME FORMATTER
-// ============================================================
 function formatDateTime(val) {
   if (!val) return "-";
   const d = new Date(val);
   if (isNaN(d.getTime())) return String(val);
   const pad = n => String(n).padStart(2, "0");
-  const date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  return `${date} ${time}`;
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-// ============================================================
-// BUILT-IN LEAFLET MAP
-// ============================================================
+// ESRI WORLD IMAGERY — keyless, gumagana sa Render/WebView
+function addEsriLayer(map) {
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+  }).addTo(map);
+}
+
 function initMap() {
   if (leafletMap) return;
-  if (typeof L === "undefined") {
-    mapBox.style.display = "none";
-    return;
-  }
-  leafletMap = L.map("leafletMap", {
-    zoomControl: true,
-    attributionControl: true
-  }).setView([14.5995, 120.9842], 5);
+  if (typeof L === "undefined") { mapBox.style.display = "none"; return; }
+  leafletMap = L.map("leafletMap", { zoomControl: true, attributionControl: true }).setView([14.5995, 120.9842], 5);
+  addEsriLayer(leafletMap);
+}
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(leafletMap);
+function initCellMap() {
+  if (cellMap) return;
+  if (typeof L === "undefined") return;
+  cellMap = L.map("cellMap", { zoomControl: true, attributionControl: true }).setView([14.5995, 120.9842], 5);
+  addEsriLayer(cellMap);
+}
+
+function setMapMarker(map, existingMarker, lat, lon, popupHtml, zoom) {
+  map.invalidateSize();
+  map.setView([lat, lon], zoom || 13, { animate: true });
+  const icon = L.divIcon({
+    className: "",
+    html: `<div class="map-marker-ping"></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7]
+  });
+  let marker = existingMarker;
+  if (marker) marker.setLatLng([lat, lon]).setIcon(icon);
+  else marker = L.marker([lat, lon], { icon }).addTo(map);
+  marker.bindPopup(popupHtml);
+  return marker;
 }
 
 function updateMapForRecord(r) {
   const lat = parseFloat(r.lat);
   const lon = parseFloat(r.lon);
-  if (isNaN(lat) || isNaN(lon)) {
-    mapBox.style.display = "none";
-    return;
-  }
+  if (isNaN(lat) || isNaN(lon)) { mapBox.style.display = "none"; return; }
   mapBox.style.display = "block";
   mapCoords.textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-
   initMap();
   if (!leafletMap) return;
-
   setTimeout(() => {
-    leafletMap.invalidateSize();
-    leafletMap.setView([lat, lon], 13, { animate: true });
-
-    const icon = L.divIcon({
-      className: "",
-      html: `<div class="map-marker-ping"></div>`,
-      iconSize: [14, 14],
-      iconAnchor: [7, 7]
-    });
-
-    if (leafletMarker) {
-      leafletMarker.setLatLng([lat, lon]).setIcon(icon);
-    } else {
-      leafletMarker = L.marker([lat, lon], { icon }).addTo(leafletMap);
-    }
-
-    leafletMarker.bindPopup(`
-      <div style="font-family:'Share Tech Mono',monospace;background:#041009;color:#d9f5e4;padding:6px 8px;border:1px solid #65ff9a;border-radius:4px;">
+    leafletMarker = setMapMarker(
+      leafletMap, leafletMarker, lat, lon,
+      `<div style="font-family:'Share Tech Mono',monospace;background:#041009;color:#d9f5e4;padding:6px 8px;border:1px solid #65ff9a;border-radius:4px;">
         <strong style="color:#65ff9a;">${r.ip}</strong><br>
         ${r.city || ""}, ${r.country || ""}<br>
         ${lat.toFixed(5)}, ${lon.toFixed(5)}
-      </div>
-    `);
+      </div>`, 13
+    );
   }, 120);
 }
 
-// ============================================================
-// IP TRACK PANEL
-// ============================================================
+// --- IP TRACK ---
 const ipTrackBtn = document.getElementById("ipTrackBtn");
 const ipTrackHint = document.getElementById("ipTrackHint");
 const trackPanel = document.getElementById("trackPanel");
@@ -598,91 +725,54 @@ ipTrackBtn.addEventListener("click", () => {
 
 async function fetchIntel(ip) {
   if (!ip || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return null;
-
-  // 1. ipwho.is
   try {
     const r = await fetch("https://ipwho.is/" + ip);
     const d = await r.json();
     if (d && d.success !== false && d.city) {
       return {
-        ip: d.ip || ip,
-        city: d.city || "Unknown",
-        postal: d.postal || "Unknown",
-        region: d.region || "Unknown",
-        country: d.country || "Unknown",
-        countryCode: d.country_code || "Unknown",
-        continent: d.continent || "Unknown",
-        timezone: d.timezone?.id || "Unknown",
-        lat: d.latitude ?? "Unknown",
-        lon: d.longitude ?? "Unknown",
-        currency: d.currency?.code || "Unknown",
-        calling: d.calling_code || "Unknown",
-        isp: d.connection?.isp || d.connection?.org || "Unknown",
-        org: d.connection?.org || "Unknown",
-        asn: d.connection?.asn ? "AS" + d.connection.asn : "Unknown",
-        connection: d.connection?.domain || "Cable/DSL",
-        flag: d.flag?.emoji || "🌐",
+        ip: d.ip || ip, city: d.city || "Unknown", postal: d.postal || "Unknown",
+        region: d.region || "Unknown", country: d.country || "Unknown",
+        countryCode: d.country_code || "Unknown", continent: d.continent || "Unknown",
+        timezone: d.timezone?.id || "Unknown", lat: d.latitude ?? "Unknown",
+        lon: d.longitude ?? "Unknown", currency: d.currency?.code || "Unknown",
+        calling: d.calling_code || "Unknown", isp: d.connection?.isp || d.connection?.org || "Unknown",
+        org: d.connection?.org || "Unknown", asn: d.connection?.asn ? "AS" + d.connection.asn : "Unknown",
+        connection: d.connection?.domain || "Cable/DSL", flag: d.flag?.emoji || "",
         source: "ipwho.is"
       };
     }
   } catch {}
-
-  // 2. ip-api.com
   try {
     const r = await fetch("http://ip-api.com/json/" + ip + "?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,query");
     const d = await r.json();
     if (d && d.status === "success") {
       return {
-        ip: d.query || ip,
-        city: d.city || "Unknown",
-        postal: d.zip || "Unknown",
-        region: d.regionName || "Unknown",
-        country: d.country || "Unknown",
-        countryCode: d.countryCode || "Unknown",
-        continent: "Asia",
-        timezone: d.timezone || "Unknown",
-        lat: d.lat ?? "Unknown",
-        lon: d.lon ?? "Unknown",
-        currency: "Unknown",
-        calling: "Unknown",
-        isp: d.isp || "Unknown",
-        org: d.org || "Unknown",
-        asn: d.as || "Unknown",
-        connection: "Cable/DSL",
-        flag: "🌐",
-        source: "ip-api.com"
+        ip: d.query || ip, city: d.city || "Unknown", postal: d.zip || "Unknown",
+        region: d.regionName || "Unknown", country: d.country || "Unknown",
+        countryCode: d.countryCode || "Unknown", continent: "Asia",
+        timezone: d.timezone || "Unknown", lat: d.lat ?? "Unknown", lon: d.lon ?? "Unknown",
+        currency: "Unknown", calling: "Unknown", isp: d.isp || "Unknown",
+        org: d.org || "Unknown", asn: d.as || "Unknown", connection: "Cable/DSL",
+        flag: "", source: "ip-api.com"
       };
     }
   } catch {}
-
-  // 3. ipapi.co
   try {
     const r = await fetch("https://ipapi.co/" + ip + "/json/");
     const d = await r.json();
     if (d && !d.error && d.city) {
       return {
-        ip: d.ip || ip,
-        city: d.city || "Unknown",
-        postal: d.postal || "Unknown",
-        region: d.region || "Unknown",
-        country: d.country_name || "Unknown",
-        countryCode: d.country_code || "Unknown",
-        continent: d.continent_code || "Unknown",
-        timezone: d.timezone || "Unknown",
-        lat: d.latitude ?? "Unknown",
-        lon: d.longitude ?? "Unknown",
-        currency: d.currency || "Unknown",
-        calling: d.country_calling_code || "Unknown",
-        isp: d.org || "Unknown",
-        org: d.org || "Unknown",
-        asn: d.asn || "Unknown",
-        connection: "Cable/DSL",
-        flag: "🌐",
-        source: "ipapi.co"
+        ip: d.ip || ip, city: d.city || "Unknown", postal: d.postal || "Unknown",
+        region: d.region || "Unknown", country: d.country_name || "Unknown",
+        countryCode: d.country_code || "Unknown", continent: d.continent_code || "Unknown",
+        timezone: d.timezone || "Unknown", lat: d.latitude ?? "Unknown",
+        lon: d.longitude ?? "Unknown", currency: d.currency || "Unknown",
+        calling: d.country_calling_code || "Unknown", isp: d.org || "Unknown",
+        org: d.org || "Unknown", asn: d.asn || "Unknown", connection: "Cable/DSL",
+        flag: "", source: "ipapi.co"
       };
     }
   } catch {}
-
   return null;
 }
 
@@ -699,115 +789,261 @@ function renderIntelColumns(data) {
   if (!data) return;
   currentIntel = data;
   const st = COUNTRY_STATS[data.countryCode] || {
-    currency: data.currency || "EUR",
-    population: "Unknown",
-    area: "Unknown",
-    gnp: "Unknown",
-    life: "Unknown",
-    income: "Unknown",
-    sub: data.continent || "Unknown",
-    eu: "false"
+    currency: data.currency || "EUR", population: "Unknown", area: "Unknown",
+    gnp: "Unknown", life: "Unknown", income: "Unknown",
+    sub: data.continent || "Unknown", eu: "false"
   };
-
-  tbFlag.textContent = data.flag || "🌐";
+  tbFlag.innerHTML = `<svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>`;
   tbCity.textContent = `${data.city}, ${data.region}`;
   tbCountry.textContent = `${data.country} (${data.countryCode}) · ${data.continent}`;
   trackSource.textContent = `* Approximate location · Source: ${data.source || "IP Geo API"}`;
 
   const leftItems = [
     ["IP address", `<span class="val-ip">${data.ip}</span>`],
-    ["City", data.city],
-    ["Postal code", data.postal],
-    ["Region name", data.region],
-    ["Country name", data.country],
-    ["Life expectancy", st.life],
-    ["Avg income", st.income],
-    ["Timezone", data.timezone],
-    ["Sub continent", st.sub],
-    ["Country code", data.countryCode],
-    ["Geo-targeting", "true"],
-    ["Latitude", data.lat],
-    ["Longitude", data.lon]
+    ["City", data.city], ["Postal code", data.postal], ["Region name", data.region],
+    ["Country name", data.country], ["Life expectancy", st.life], ["Avg income", st.income],
+    ["Timezone", data.timezone], ["Sub continent", st.sub], ["Country code", data.countryCode],
+    ["Geo-targeting", "true"], ["Latitude", data.lat], ["Longitude", data.lon]
   ];
-
   const rightItems = [
-    ["World currency", data.currency || st.currency],
-    ["EU member", st.eu],
-    ["org", data.org],
-    ["isp", data.isp],
-    ["Connection", data.connection],
-    ["Continent", data.continent],
-    ["Population", st.population],
-    ["IP range tracked", `${data.lat}, ${data.lon}`],
-    ["Surface area", st.area],
-    ["GNP", st.gnp],
-    ["Demographic data", "true"],
-    ["Ad (re)targeting", "true"]
+    ["World currency", data.currency || st.currency], ["EU member", st.eu], ["org", data.org],
+    ["isp", data.isp], ["Connection", data.connection], ["Continent", data.continent],
+    ["Population", st.population], ["IP range tracked", `${data.lat}, ${data.lon}`],
+    ["Surface area", st.area], ["GNP", st.gnp], ["Demographic data", "true"], ["Ad (re)targeting", "true"]
   ];
-
   const build = (items) => items.map(([k, v], i) => `<li style="animation-delay:${i * 0.025}s">${k}: <b>${v ?? "Unknown"}</b></li>`).join("");
   intelLeft.innerHTML = build(leftItems);
   intelRight.innerHTML = build(rightItems);
   trackedIpLabel.textContent = data.ip;
-
   trackCols.style.display = "grid";
   trackMeta.style.display = "flex";
 }
 
 async function runSearch() {
   const ip = (ipInput.value || "").trim();
-  if (!ip) {
-    showToast("ENTER AN IP ADDRESS");
-    ipInput.focus();
-    return;
-  }
+  if (!ip) { showToast("ENTER AN IP ADDRESS"); ipInput.focus(); return; }
   ipSearchBtn.disabled = true;
-  const oldTxt = ipSearchBtn.textContent;
-  ipSearchBtn.textContent = "⏳ SEARCHING...";
-
   const intel = await fetchIntel(ip);
   ipSearchBtn.disabled = false;
-  ipSearchBtn.textContent = oldTxt;
-
-  if (!intel) {
-    showToast("IP NOT FOUND / INVALID");
-    return;
-  }
+  if (!intel) { showToast("IP NOT FOUND / INVALID"); return; }
   renderIntelColumns(intel);
 }
-
 ipSearchBtn.addEventListener("click", runSearch);
-ipInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    runSearch();
-  }
-});
+ipInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } });
 
 copyIntelBtn.addEventListener("click", () => {
   if (!currentIntel) return;
   const txt = [
-    `IP address: ${currentIntel.ip}`,
-    `City: ${currentIntel.city}`,
-    `Postal code: ${currentIntel.postal}`,
-    `Region name: ${currentIntel.region}`,
-    `Country name: ${currentIntel.country}`,
-    `Country code: ${currentIntel.countryCode}`,
-    `Continent: ${currentIntel.continent}`,
-    `Timezone: ${currentIntel.timezone}`,
-    `Latitude: ${currentIntel.lat}`,
-    `Longitude: ${currentIntel.lon}`,
-    `World currency: ${currentIntel.currency}`,
-    `org: ${currentIntel.org}`,
-    `isp: ${currentIntel.isp}`,
-    `Connection: ${currentIntel.connection}`
+    `IP address: ${currentIntel.ip}`, `City: ${currentIntel.city}`,
+    `Postal code: ${currentIntel.postal}`, `Region name: ${currentIntel.region}`,
+    `Country name: ${currentIntel.country}`, `Country code: ${currentIntel.countryCode}`,
+    `Continent: ${currentIntel.continent}`, `Timezone: ${currentIntel.timezone}`,
+    `Latitude: ${currentIntel.lat}`, `Longitude: ${currentIntel.lon}`,
+    `World currency: ${currentIntel.currency}`, `org: ${currentIntel.org}`,
+    `isp: ${currentIntel.isp}`, `Connection: ${currentIntel.connection}`
   ].join("\n");
-  copyText(txt, copyIntelBtn, "INTEL COPIED ✓");
+  copyText(txt, copyIntelBtn, "INTEL COPIED");
 });
 
-// ============================================================
-// LOAD RECORDS
-// ============================================================
+// --- CELL TOWER LOCATOR ---
+const cellToggleBtn = document.getElementById("cellToggleBtn");
+const cellPanel = document.getElementById("cellPanel");
+const cellHint = document.getElementById("cellHint");
+const cellMcc = document.getElementById("cellMcc");
+const cellMnc = document.getElementById("cellMnc");
+const cellLac = document.getElementById("cellLac");
+const cellCid = document.getElementById("cellCid");
+const cellLatOverride = document.getElementById("cellLatOverride");
+const cellLonOverride = document.getElementById("cellLonOverride");
+const cellCurrentBtn = document.getElementById("cellCurrentBtn");
+const cellFindBtn = document.getElementById("cellFindBtn");
+const cellStatus = document.getElementById("cellStatus");
+const cellResult = document.getElementById("cellResult");
+const cellMapCoords = document.getElementById("cellMapCoords");
+
+cellToggleBtn.addEventListener("click", () => {
+  cellPanel.classList.toggle("hidden");
+  if (!cellPanel.classList.contains("hidden")) {
+    cellHint.textContent = "ACTIVE";
+    setTimeout(() => { initCellMap(); if (cellMap) cellMap.invalidateSize(); }, 150);
+    cellPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } else {
+    cellHint.textContent = "MCC / MNC / LAC / CID";
+  }
+});
+
+cellCurrentBtn.addEventListener("click", async () => {
+  cellStatus.className = "cell-status";
+  cellStatus.textContent = "Detecting current carrier from network...";
+  const ip = (ipInput.value || "").trim() || (records[0]?.ip || "");
+  if (!ip) { cellStatus.className = "cell-status warn"; cellStatus.textContent = "No IP available. Enter an IP above first."; return; }
+  const intel = await fetchIntel(ip);
+  if (!intel) { cellStatus.className = "cell-status err"; cellStatus.textContent = "Unable to resolve carrier."; return; }
+  const carrierMap = {
+    PH: { "Globe": { mcc: 515, mnc: 2 }, "Smart": { mcc: 515, mnc: 3 }, "DITO": { mcc: 515, mnc: 66 }, "PLDT": { mcc: 515, mnc: 3 }, "Philippine Long Distance Telephone": { mcc: 515, mnc: 3 } },
+    US: { "AT&T": { mcc: 310, mnc: 410 }, "T-Mobile": { mcc: 310, mnc: 260 }, "Verizon": { mcc: 311, mnc: 480 } },
+    GB: { "EE": { mcc: 234, mnc: 30 }, "O2": { mcc: 234, mnc: 10 }, "Vodafone": { mcc: 234, mnc: 15 } },
+    JP: { "NTT": { mcc: 440, mnc: 10 }, "SoftBank": { mcc: 440, mnc: 20 }, "au": { mcc: 440, mnc: 50 } }
+  };
+  const cc = (intel.countryCode || "").toUpperCase();
+  const map = carrierMap[cc] || {};
+  let mcc = "", mnc = "";
+  const ispLower = (intel.isp || "").toLowerCase();
+  const orgLower = (intel.org || "").toLowerCase();
+  for (const [name, val] of Object.entries(map)) {
+    if (ispLower.includes(name.toLowerCase()) || orgLower.includes(name.toLowerCase())) { mcc = val.mcc; mnc = val.mnc; break; }
+  }
+  if (mcc) {
+    cellMcc.value = mcc; cellMnc.value = mnc;
+    cellStatus.className = "cell-status ok";
+    cellStatus.textContent = `Carrier detected: ${intel.isp} (${intel.countryCode}) → MCC ${mcc}, MNC ${mnc}`;
+  } else {
+    cellStatus.className = "cell-status warn";
+    cellStatus.textContent = `Carrier detected: ${intel.isp} (${intel.countryCode}) — enter MCC/MNC manually`;
+  }
+});
+
+const MCC_CENTROIDS = {
+  "515": { lat: 12.8797, lon: 121.7740, name: "Philippines" },
+  "310": { lat: 37.0902, lon: -95.7129, name: "United States" },
+  "311": { lat: 37.0902, lon: -95.7129, name: "United States" },
+  "234": { lat: 55.3781, lon: -3.4360, name: "United Kingdom" },
+  "440": { lat: 36.2048, lon: 138.2529, name: "Japan" },
+  "262": { lat: 51.1657, lon: 10.4515, name: "Germany" },
+  "208": { lat: 46.6034, lon: 1.8883, name: "France" },
+  "404": { lat: 20.5937, lon: 78.9629, name: "India" },
+  "502": { lat: 4.2105, lon: 101.9758, name: "Malaysia" },
+  "510": { lat: -0.7893, lon: 113.9213, name: "Indonesia" },
+  "520": { lat: 15.8700, lon: 100.9925, name: "Thailand" },
+  "452": { lat: 14.0583, lon: 108.2772, name: "Vietnam" }
+};
+
+cellFindBtn.addEventListener("click", async () => {
+  cellStatus.className = "cell-status";
+  const mcc = cellMcc.value.trim();
+  const mnc = cellMnc.value.trim();
+  const lac = cellLac.value.trim();
+  const cid = cellCid.value.trim();
+  const latOv = cellLatOverride.value.trim();
+  const lonOv = cellLonOverride.value.trim();
+
+  if (latOv && lonOv) {
+    const lat = parseFloat(latOv);
+    const lon = parseFloat(lonOv);
+    if (!isNaN(lat) && !isNaN(lon)) {
+      cellStatus.className = "cell-status ok";
+      cellStatus.textContent = `Manual override: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      showCellResult({
+        mcc: mcc || "-", mnc: mnc || "-", lac: lac || "-", cid: cid || "-",
+        lat, lon, range: "Manual override", samples: "N/A",
+        radio: "Manual", source: "User Override"
+      }, false);
+      return;
+    }
+    cellStatus.className = "cell-status err";
+    cellStatus.textContent = "Invalid latitude/longitude override.";
+    return;
+  }
+
+  if (!mcc || !mnc || !lac || !cid) {
+    cellStatus.className = "cell-status warn";
+    cellStatus.textContent = "Fill MCC, MNC, LAC/TAC, CID (or use manual coordinates).";
+    return;
+  }
+
+  cellFindBtn.disabled = true;
+  cellStatus.className = "cell-status";
+  cellStatus.textContent = "Querying cell tower database...";
+
+  let loc = null;
+  try {
+    const res = await fetch(`/api/cell-lookup?mcc=${encodeURIComponent(mcc)}&mnc=${encodeURIComponent(mnc)}&lac=${encodeURIComponent(lac)}&cid=${encodeURIComponent(cid)}`);
+    const data = await res.json();
+    if (data.ok) {
+      loc = {
+        lat: parseFloat(data.lat),
+        lon: parseFloat(data.lon),
+        range: data.range ? data.range + " m" : "Unknown",
+        samples: data.samples ?? "Unknown",
+        radio: "GSM/LTE",
+        source: "OpenCelliD"
+      };
+    }
+  } catch (e) { console.error("Cell lookup error:", e); }
+
+  let isFallback = false;
+  if (!loc) {
+    const c = MCC_CENTROIDS[mcc];
+    if (c) {
+      loc = {
+        lat: c.lat, lon: c.lon,
+        range: "~country level (fallback)",
+        samples: "N/A",
+        radio: "Unknown",
+        source: `MCC ${mcc} centroid (${c.name})`
+      };
+      isFallback = true;
+    }
+  }
+
+  cellFindBtn.disabled = false;
+
+  if (!loc) {
+    cellStatus.className = "cell-status err";
+    cellStatus.textContent = "Cell tower not found. Use manual coordinates.";
+    return;
+  }
+
+  cellStatus.className = "cell-status " + (isFallback ? "warn" : "ok");
+  cellStatus.textContent = isFallback
+    ? `Fallback used (${loc.source}). Add manual coordinates for exact location.`
+    : `Tower located via ${loc.source}.`;
+
+  showCellResult({
+    mcc, mnc, lac, cid, lat: loc.lat, lon: loc.lon,
+    range: loc.range, samples: loc.samples,
+    radio: loc.radio || "GSM", source: loc.source
+  }, isFallback);
+});
+
+function showCellResult(info, isFallback) {
+  cellResult.classList.add("show");
+  cellResult.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <b>CELL TOWER RESULT</b>
+      <span class="badge ${isFallback ? 'fallback' : ''}">${isFallback ? 'FALLBACK' : 'EXACT'}</span>
+    </div>
+    <div class="cell-result-grid">
+      <div>MCC / MNC: <b>${info.mcc}/${info.mnc}</b></div>
+      <div>LAC / TAC: <b>${info.lac}</b></div>
+      <div>CID: <b>${info.cid}</b></div>
+      <div>Radio: <b>${info.radio}</b></div>
+      <div>Latitude: <span class="coords">${info.lat.toFixed(6)}</span></div>
+      <div>Longitude: <span class="coords">${info.lon.toFixed(6)}</span></div>
+      <div>Range: <b>${info.range}</b></div>
+      <div>Samples: <b>${info.samples}</b></div>
+      <div style="grid-column:1/-1;">Source: <b>${info.source}</b></div>
+    </div>
+    <span class="meta">Approximate cell-based location. Accuracy depends on tower density and radio type.</span>
+  `;
+  cellMapCoords.textContent = `${info.lat.toFixed(4)}, ${info.lon.toFixed(4)}`;
+  initCellMap();
+  if (!cellMap) return;
+  setTimeout(() => {
+    cellMarker = setMapMarker(
+      cellMap, cellMarker, info.lat, info.lon,
+      `<div style="font-family:'Share Tech Mono',monospace;background:#041009;color:#d9f5e4;padding:6px 8px;border:1px solid #65ff9a;border-radius:4px;">
+        <strong style="color:#65ff9a;">Cell Tower</strong><br>
+        MCC/MNC: ${info.mcc}/${info.mnc}<br>
+        LAC/TAC: ${info.lac} | CID: ${info.cid}<br>
+        ${info.lat.toFixed(5)}, ${info.lon.toFixed(5)}<br>
+        <span style="color:${isFallback ? '#ffd166' : '#65ff9a'};">${info.source}</span>
+      </div>`, 13
+    );
+  }, 120);
+}
+
+// --- RECORDS ---
 async function loadRecords() {
   try {
     const res = await fetch('/api/records');
@@ -817,162 +1053,73 @@ async function loadRecords() {
       records = data.records.map(rowToRecord);
       recordCountEl.textContent = String(records.length).padStart(2,'0') + " ENTRIES";
       renderList();
-      if (selectedIndex >= 0 && selectedIndex < records.length) {
-        selectRecord(selectedIndex, true);
-      }
+      if (selectedIndex >= 0 && selectedIndex < records.length) selectRecord(selectedIndex, true);
     }
-  } catch (e) {
-    console.error('Load records error:', e);
-  }
+  } catch (e) { console.error('Load records error:', e); }
 }
 
 function rowToRecord(row) {
   const g = (v) => v ?? 'Unknown';
   return {
-    id: row.id,
-    createdAt: row.created_at,
-    ip: g(row.ip),
-    city: g(row.city),
-    country: g(row.country),
-    region: g(row.region),
-    lat: g(row.lat),
-    lon: g(row.lon),
-    postal: g(row.postal),
-    timezone: g(row.timezone),
-    isp: g(row.isp),
-    asn: g(row.asn),
-    continent: g(row.continent),
-    calling: g(row.calling),
-    map: g(row.map),
+    id: row.id, createdAt: row.created_at,
+    ip: g(row.ip), city: g(row.city), country: g(row.country), region: g(row.region),
+    lat: g(row.lat), lon: g(row.lon), postal: g(row.postal), timezone: g(row.timezone),
+    isp: g(row.isp), asn: g(row.asn), continent: g(row.continent), calling: g(row.calling), map: g(row.map),
     sections: [
       ["IP INFORMATION", [
-        ["IPv4 Address", g(row.ip)],
-        ["IPv6 Address", g(row.ipv6)],
-        ["City", g(row.city)],
-        ["Region", g(row.region)],
-        ["Country", g(row.country)],
-        ["Continent", g(row.continent)],
-        ["Latitude", g(row.lat)],
-        ["Longitude", g(row.lon)],
-        ["GPS Accuracy", g(row.gps_accuracy)],
-        ["Accuracy Class", g(row.accuracy_class)],
-        ["Location Source", g(row.location_source)],
-        ["Exact Address", g(row.exact_address)],
-        ["Timezone", g(row.timezone)],
-        ["Currency", g(row.currency)],
-        ["Languages", g(row.languages)],
-        ["Country Calling Code", g(row.calling)],
-        ["Postal Code", g(row.postal)],
-        ["ASN", g(row.asn)],
-        ["ISP", g(row.isp)],
-        ["VPN/Proxy", g(row.vpn)],
-        ["Hosting", g(row.hosting)],
-        ["Tor", g(row.tor)],
-        ["Map", g(row.map)]
+        ["IPv4 Address", g(row.ip)], ["IPv6 Address", g(row.ipv6)], ["City", g(row.city)],
+        ["Region", g(row.region)], ["Country", g(row.country)], ["Continent", g(row.continent)],
+        ["Latitude", g(row.lat)], ["Longitude", g(row.lon)], ["GPS Accuracy", g(row.gps_accuracy)],
+        ["Accuracy Class", g(row.accuracy_class)], ["Location Source", g(row.location_source)],
+        ["Exact Address", g(row.exact_address)], ["Timezone", g(row.timezone)], ["Currency", g(row.currency)],
+        ["Languages", g(row.languages)], ["Country Calling Code", g(row.calling)], ["Postal Code", g(row.postal)],
+        ["ASN", g(row.asn)], ["ISP", g(row.isp)], ["VPN/Proxy", g(row.vpn)], ["Hosting", g(row.hosting)],
+        ["Tor", g(row.tor)], ["Map", g(row.map)]
       ]],
       ["DEVICE INFORMATION", [
-        ["Operating System", g(row.os)],
-        ["OS Version", g(row.os_version)],
-        ["Device Type", g(row.device_type)],
-        ["Device Brand", g(row.device_brand)],
-        ["Device Model", g(row.device_model)],
-        ["Device Full Name", g(row.device_full_name)],
-        ["Model Source", g(row.model_source)],
-        ["Platform", g(row.platform)],
-        ["Platform Version", g(row.platform_version)],
-        ["CPU Architecture", g(row.cpu_arch)],
-        ["CPU Bitness", g(row.cpu_bitness)],
-        ["CPU Source", g(row.cpu_source)],
-        ["CPU Cores", g(row.cpu_cores)],
-        ["Device Memory", g(row.device_memory)],
-        ["Screen Resolution", g(row.screen)],
-        ["Color Depth", g(row.color_depth)],
-        ["Pixel Depth", g(row.pixel_depth)],
-        ["Viewport Size", g(row.viewport)],
-        ["Device Pixel Ratio", g(row.dpr)],
-        ["Max Touch Points", g(row.max_touch)],
-        ["Battery Level", g(row.battery)],
-        ["Charging Status", g(row.charging)],
-        ["Available Storage", g(row.storage_avail)],
-        ["WebGL Renderer", g(row.webgl)],
-        ["Device Motion", g(row.device_motion)],
-        ["Device Orientation", g(row.device_orientation)],
-        ["Device Id", g(row.device_id)]
+        ["Operating System", g(row.os)], ["OS Version", g(row.os_version)], ["Device Type", g(row.device_type)],
+        ["Device Brand", g(row.device_brand)], ["Device Model", g(row.device_model)], ["Device Full Name", g(row.device_full_name)],
+        ["Model Source", g(row.model_source)], ["Platform", g(row.platform)], ["Platform Version", g(row.platform_version)],
+        ["CPU Architecture", g(row.cpu_arch)], ["CPU Bitness", g(row.cpu_bitness)], ["CPU Source", g(row.cpu_source)],
+        ["CPU Cores", g(row.cpu_cores)], ["Device Memory", g(row.device_memory)], ["Screen Resolution", g(row.screen)],
+        ["Color Depth", g(row.color_depth)], ["Pixel Depth", g(row.pixel_depth)], ["Viewport Size", g(row.viewport)],
+        ["Device Pixel Ratio", g(row.dpr)], ["Max Touch Points", g(row.max_touch)], ["Battery Level", g(row.battery)],
+        ["Charging Status", g(row.charging)], ["Available Storage", g(row.storage_avail)], ["WebGL Renderer", g(row.webgl)],
+        ["Device Motion", g(row.device_motion)], ["Device Orientation", g(row.device_orientation)], ["Device Id", g(row.device_id)]
       ]],
       ["BROWSER INFORMATION", [
-        ["Browser Name", g(row.browser_name)],
-        ["Browser Version", g(row.browser_version)],
-        ["Full User Agent", g(row.user_agent)],
-        ["Browser Language", g(row.browser_language)],
-        ["Browser Languages", g(row.browser_languages)],
-        ["Cookies Enabled", g(row.cookies)],
-        ["Java Enabled", g(row.java)],
-        ["PDF Viewer Enabled", g(row.pdf)],
-        ["Browser Vendor", g(row.vendor)],
-        ["Do Not Track", g(row.dnt)],
-        ["WebRTC IP Leak", g(row.webrtc)],
-        ["Canvas Fingerprint", g(row.canvas_fp)],
-        ["Audio Fingerprint", g(row.audio_fp)],
-        ["Fonts Detected", g(row.fonts)],
-        ["Plugins", g(row.plugins)],
-        ["MIME Types", g(row.mime_types)],
-        ["Online Status", g(row.online)]
+        ["Browser Name", g(row.browser_name)], ["Browser Version", g(row.browser_version)], ["Full User Agent", g(row.user_agent)],
+        ["Browser Language", g(row.browser_language)], ["Browser Languages", g(row.browser_languages)], ["Cookies Enabled", g(row.cookies)],
+        ["Java Enabled", g(row.java)], ["PDF Viewer Enabled", g(row.pdf)], ["Browser Vendor", g(row.vendor)],
+        ["Do Not Track", g(row.dnt)], ["WebRTC IP Leak", g(row.webrtc)], ["Canvas Fingerprint", g(row.canvas_fp)],
+        ["Audio Fingerprint", g(row.audio_fp)], ["Fonts Detected", g(row.fonts)], ["Plugins", g(row.plugins)],
+        ["MIME Types", g(row.mime_types)], ["Online Status", g(row.online)]
       ]],
       ["NETWORK INFORMATION", [
-        ["Network Type", g(row.network_type)],
-        ["Download Speed", g(row.download_speed)],
-        ["Round Trip Time", g(row.rtt)],
-        ["Connection Type", g(row.connection_type)],
-        ["Data Saver Mode", g(row.data_saver)],
-        ["Estimated Bandwidth", g(row.est_bandwidth)],
-        ["Max Bandwidth", g(row.max_bandwidth)],
-        ["Network Provider", g(row.network_provider)]
+        ["Network Type", g(row.network_type)], ["Download Speed", g(row.download_speed)], ["Round Trip Time", g(row.rtt)],
+        ["Connection Type", g(row.connection_type)], ["Data Saver Mode", g(row.data_saver)], ["Estimated Bandwidth", g(row.est_bandwidth)],
+        ["Max Bandwidth", g(row.max_bandwidth)], ["Network Provider", g(row.network_provider)]
       ]],
       ["SESSION INFORMATION", [
-        ["System Time", g(row.system_time)],
-        ["Timezone Offset", g(row.tz_offset)],
-        ["Page URL", g(row.page_url)],
-        ["Page Referrer", g(row.referrer)],
-        ["Page Title", g(row.page_title)],
-        ["History Length", g(row.history_len)],
-        ["Protocol", g(row.protocol)],
-        ["Hostname", g(row.hostname)],
-        ["Port", g(row.port)],
-        ["Hash", g(row.hash)],
-        ["Search Params", g(row.search_params)],
-        ["Page Load Time", g(row.page_load)],
-        ["DNS Resolution", g(row.dns)],
-        ["TCP Connection", g(row.tcp)],
-        ["SSL Handshake", g(row.ssl)],
-        ["Total Load Time", g(row.total_load)]
+        ["System Time", g(row.system_time)], ["Timezone Offset", g(row.tz_offset)], ["Page URL", g(row.page_url)],
+        ["Page Referrer", g(row.referrer)], ["Page Title", g(row.page_title)], ["History Length", g(row.history_len)],
+        ["Protocol", g(row.protocol)], ["Hostname", g(row.hostname)], ["Port", g(row.port)],
+        ["Hash", g(row.hash)], ["Search Params", g(row.search_params)], ["Page Load Time", g(row.page_load)],
+        ["DNS Resolution", g(row.dns)], ["TCP Connection", g(row.tcp)], ["SSL Handshake", g(row.ssl)], ["Total Load Time", g(row.total_load)]
       ]],
       ["HARDWARE INFORMATION", [
-        ["Logical Cores", g(row.logical_cores)],
-        ["Device Memory", g(row.hw_memory)],
-        ["Max Touch Points", g(row.hw_touch)],
-        ["Vibration API", g(row.vibration)],
-        ["Bluetooth API", g(row.bluetooth)],
-        ["USB API", g(row.usb)],
-        ["Gamepad API", g(row.gamepad)],
-        ["GPU Info", g(row.gpu_info)],
-        ["Audio Context", g(row.audio_context)],
+        ["Logical Cores", g(row.logical_cores)], ["Device Memory", g(row.hw_memory)], ["Max Touch Points", g(row.hw_touch)],
+        ["Vibration API", g(row.vibration)], ["Bluetooth API", g(row.bluetooth)], ["USB API", g(row.usb)],
+        ["Gamepad API", g(row.gamepad)], ["GPU Info", g(row.gpu_info)], ["Audio Context", g(row.audio_context)],
         ["Media Devices", g(row.media_devices)]
       ]],
       ["STORAGE INFORMATION", [
-        ["Local Storage", g(row.local_storage)],
-        ["Session Storage", g(row.session_storage)],
-        ["IndexedDB", g(row.indexed_db)],
-        ["Cache API", g(row.cache_api)],
-        ["Quota Management", g(row.quota)],
-        ["WebSQL", g(row.web_sql)]
+        ["Local Storage", g(row.local_storage)], ["Session Storage", g(row.session_storage)], ["IndexedDB", g(row.indexed_db)],
+        ["Cache API", g(row.cache_api)], ["Quota Management", g(row.quota)], ["WebSQL", g(row.web_sql)]
       ]],
       ["SECURITY INFORMATION", [
-        ["HTTPS", g(row.https)],
-        ["Mixed Content", g(row.mixed_content)],
-        ["Content Security", g(row.csp)],
-        ["Referrer Policy", g(row.referrer_policy)],
-        ["Permissions API", g(row.permissions)],
-        ["Credential API", g(row.credential_api)]
+        ["HTTPS", g(row.https)], ["Mixed Content", g(row.mixed_content)], ["Content Security", g(row.csp)],
+        ["Referrer Policy", g(row.referrer_policy)], ["Permissions API", g(row.permissions)], ["Credential API", g(row.credential_api)]
       ]]
     ]
   };
@@ -996,10 +1143,7 @@ function renderList() {
         <span>${r.city}, ${r.country}</span>
         <span class="record-time">${dt}</span>
       </div>`;
-    btn.addEventListener("click", () => {
-      selectRecord(i);
-      ipInput.value = r.ip;
-    });
+    btn.addEventListener("click", () => { selectRecord(i); ipInput.value = r.ip; });
     recordsEl.appendChild(btn);
   });
 }
@@ -1038,29 +1182,15 @@ function selectRecord(index, silent) {
   selectedIndex = index;
   const r = records[index];
   lastTrackedRecord = r;
-
-  // HIDE saved records list para focus sa selected record lang
   recordsSection.classList.add("hidden");
-
-  document.querySelectorAll(".record").forEach((el, i) => {
-    el.classList.toggle("active", i === index);
-  });
+  document.querySelectorAll(".record").forEach((el, i) => el.classList.toggle("active", i === index));
   emptyEl.classList.add("hidden");
   viewEl.classList.remove("hidden");
-
   const dt = formatDateTime(r.createdAt);
-  selectedIpEl.innerHTML = `
-    <span>SELECTED IP // ${r.ip}</span>
-    <small>RECORD #${String(index + 1).padStart(2,'0')} · ${dt}</small>
-  `;
-
+  selectedIpEl.innerHTML = `<span>SELECTED IP // ${r.ip}</span><small>RECORD #${String(index + 1).padStart(2,'0')} · ${dt}</small>`;
   modulesEl.innerHTML = "";
-  r.sections.forEach(([title, fields], i) => {
-    modulesEl.appendChild(makeCard(title, fields, i * 0.05));
-  });
-
+  r.sections.forEach(([title, fields], i) => { modulesEl.appendChild(makeCard(title, fields, i * 0.05)); });
   updateMapForRecord(r);
-
   if (!silent) {
     modulesEl.querySelectorAll(".module").forEach(card => {
       card.addEventListener("mousemove", (e) => {
@@ -1069,10 +1199,9 @@ function selectRecord(index, silent) {
         const y = (e.clientY - rect.top) / rect.height - 0.5;
         card.style.transform = `perspective(600px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
       });
-      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+      card.addEventListener("mouseleave", () => card.style.transform = "");
     });
   }
-
   viewEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -1083,14 +1212,12 @@ function closeRecord() {
   recordsSection.classList.remove("hidden");
   document.querySelectorAll(".record").forEach(el => el.classList.remove("active"));
 }
-
 document.getElementById("closeBtn").addEventListener("click", closeRecord);
 document.getElementById("backBtn").addEventListener("click", () => {
   closeRecord();
   recordsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-// TOOLKIT COPY
 function getSelected() {
   return (selectedIndex >= 0 && selectedIndex < records.length) ? records[selectedIndex] : (lastTrackedRecord || records[0]);
 }
@@ -1099,22 +1226,23 @@ function buildFullReport(r) {
   let out = `GHOST // TARGET REPORT\nRecord #${(selectedIndex+1).toString().padStart(2,'0')}\nTime: ${formatDateTime(r.createdAt)}\nIP: ${r.ip}\nLocation: ${r.city}, ${r.region}, ${r.country}\nCoordinates: ${r.lat}, ${r.lon}\nMap: ${r.map}\n\n`;
   r.sections.forEach(([title, fields]) => {
     out += `[${title}]\n`;
-    fields.forEach(([label, value]) => { out += `${label}: ${value}\n`; });
+    fields.forEach(([label, value]) => out += `${label}: ${value}\n`);
     out += "\n";
   });
   return out.trim();
 }
 
 document.getElementById("copyIpBtn").addEventListener("click", (e) => {
-  const r = getSelected(); if (r) copyText(r.ip, e.currentTarget, "IP COPIED ✓");
+  const r = getSelected(); if (r) copyText(r.ip, e.currentTarget, "IP COPIED");
 });
 document.getElementById("copyAllBtn").addEventListener("click", (e) => {
-  const r = getSelected(); if (r) copyText(buildFullReport(r), e.currentTarget, "COPIED ✓");
+  const r = getSelected(); if (r) copyText(buildFullReport(r), e.currentTarget, "COPIED");
 });
 
-// MUSIC PLAYER
+// --- MUSIC ---
 const audio = document.getElementById("audio");
 const musicBtn = document.getElementById("musicBtn");
+const musicIcon = document.getElementById("musicIcon");
 const eq = document.getElementById("eq");
 const volSlider = document.getElementById("volSlider");
 const volVal = document.getElementById("volVal");
@@ -1123,18 +1251,14 @@ let isPlaying = false;
 audio.volume = volSlider.value / 100;
 
 musicBtn.addEventListener("click", () => {
-  const ripple = document.createElement("span");
-  musicBtn.appendChild(ripple);
-  setTimeout(() => ripple.remove(), 500);
   if (isPlaying) {
-    audio.pause();
-    isPlaying = false;
-    musicBtn.textContent = "▶";
+    audio.pause(); isPlaying = false;
+    musicIcon.innerHTML = `<polygon points="6 4 20 12 6 20 6 4"/>`;
     eq.classList.add("paused");
   } else {
     audio.play().then(() => {
       isPlaying = true;
-      musicBtn.textContent = "❚❚";
+      musicIcon.innerHTML = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
       eq.classList.remove("paused");
     }).catch((err) => console.error("Audio error:", err));
   }
@@ -1142,7 +1266,7 @@ musicBtn.addEventListener("click", () => {
 
 audio.addEventListener("ended", () => {
   isPlaying = false;
-  musicBtn.textContent = "▶";
+  musicIcon.innerHTML = `<polygon points="6 4 20 12 6 20 6 4"/>`;
   eq.classList.add("paused");
 });
 
@@ -1152,7 +1276,6 @@ volSlider.addEventListener("input", () => {
   volVal.textContent = v + "%";
 });
 
-// Cursor trail
 document.addEventListener("mousemove", (e) => {
   if (Math.random() > 0.35) return;
   const dot = document.createElement("div");
@@ -1161,7 +1284,6 @@ document.addEventListener("mousemove", (e) => {
   setTimeout(() => dot.remove(), 600);
 });
 
-// Particles
 setInterval(() => {
   const p = document.createElement("div");
   const size = Math.random() * 2 + 1;
@@ -1170,7 +1292,6 @@ setInterval(() => {
   setTimeout(() => p.remove(), 14000);
 }, 800);
 
-// Card ripple
 document.addEventListener("click", (e) => {
   const card = e.target.closest(".module");
   if (!card) return;
@@ -1181,7 +1302,6 @@ document.addEventListener("click", (e) => {
   setTimeout(() => ripple.remove(), 600);
 });
 
-// Subtitle typing
 const subtitle = document.getElementById("subtitle");
 const originalText = subtitle.textContent;
 subtitle.textContent = "";
@@ -1194,7 +1314,6 @@ function typeChar() {
 }
 setTimeout(typeChar, 800);
 
-// Scroll progress + FAB
 window.addEventListener("scroll", () => {
   const scrollTop = window.scrollY;
   const docHeight = document.documentElement.scrollHeight - window.innerHeight;
