@@ -45,7 +45,30 @@ pool.query(`
     permissions TEXT, credential_api TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
   );
-`).then(() => console.log('[DB] submissions table ready'))
-  .catch(e => console.error('[DB] init error:', e.message));
+`).catch(e => console.error('[DB] submissions init error:', e.message));
+
+pool.query(`
+  CREATE TABLE IF NOT EXISTS cell_towers (
+    id SERIAL PRIMARY KEY,
+    mcc TEXT NOT NULL,
+    mnc TEXT NOT NULL,
+    lac TEXT NOT NULL,
+    cid TEXT NOT NULL,
+    radio TEXT DEFAULT 'GSM',
+    lat DOUBLE PRECISION NOT NULL,
+    lon DOUBLE PRECISION NOT NULL,
+    range DOUBLE PRECISION DEFAULT 2000,
+    samples TEXT DEFAULT 'N/A',
+    average_signal DOUBLE PRECISION,
+    pci TEXT,
+    bands TEXT,
+    bearing DOUBLE PRECISION DEFAULT 0,
+    sector_width DOUBLE PRECISION DEFAULT 120,
+    source TEXT DEFAULT 'Manual/GC',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (mcc, mnc, lac, cid)
+  );
+`).then(() => console.log('[DB] submissions + cell_towers ready'))
+  .catch(e => console.error('[DB] cell_towers init error:', e.message));
 
 module.exports = pool;
