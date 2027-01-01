@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020503">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GHOST">
 <title>GHOST // PANNEL</title>
+<link rel="icon" type="image/jpeg" href="https://i.ibb.co/hRNgB9wB/6103df18bb2e4550e3a53840073445ae.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22GHOST%20Archive%22%2C%22short_name%22%3A%22GHOST%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020503%22%2C%22theme_color%22%3A%22%23020503%22%2C%22start_url%22%3A%22%2F%22%7D">
 <style>
 :root{
   --green:#65ff9a;--green2:#20c96b;--dim:#39865b;--bg:#030705;
   --panel:rgba(5,17,11,.88);--line:rgba(91,255,151,.22);
   --muted:#668575;--white:#d9f5e4;--red:#ff6b6b;--amber:#ffd166;
 }
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--white);background:#020503;font-family:'Rajdhani',sans-serif;overflow-x:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--white);background:#020503;font-family:'Rajdhani',sans-serif;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+
 body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linear-gradient(rgba(91,255,151,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(91,255,151,.04) 1px,transparent 1px);background-size:40px 40px;animation:gridMove 20s linear infinite;pointer-events:none}
 .bg{position:fixed;inset:0;z-index:-5;background:radial-gradient(ellipse at center,rgba(0,30,13,.18),#020503 75%),url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:.34;animation:bgBreath 5s ease-in-out infinite}
 .bg-glitch{position:fixed;inset:0;z-index:-4;pointer-events:none;background:url("https://i.ibb.co/tT64Y0Gv/Background-Eraser-20261231-195757514.png") center 42%/min(100%,620px) auto no-repeat;opacity:0;filter:sepia(1) saturate(5) hue-rotate(75deg);animation:glitch 2.4s infinite steps(1);mix-blend-mode:screen}
@@ -22,6 +30,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .scanlines{position:fixed;inset:0;z-index:-3;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(80,255,140,.035) 4px)}
 .scanner{position:fixed;z-index:-2;left:0;right:0;top:-20%;height:130px;pointer-events:none;background:linear-gradient(transparent,rgba(40,255,120,.045),rgba(40,255,120,.11),transparent);animation:scan 5s linear infinite}
 .noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(100,255,150,.3) .5px,transparent .5px);background-size:5px 5px;animation:noiseShift .35s steps(2) infinite}
+
 @keyframes bgBreath{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.43;transform:scale(1.025)}}
 @keyframes glitch{0%,80%,100%{opacity:0;transform:translate(0,0) skewX(0)}81%{opacity:.45;transform:translate(6px,-2px) skewX(2deg)}83%{opacity:.28;transform:translate(-5px,2px) skewX(-1.5deg)}85%{opacity:.5;transform:translate(3px,1px) skewX(1deg)}87%{opacity:.2;transform:translate(-2px,-1px) skewX(0)}89%{opacity:.4;transform:translate(4px,0) skewX(-2deg)}}
 @keyframes glitchR{0%,70%,100%{opacity:0}72%{opacity:.55;transform:translateX(-6px)}74%{opacity:.35;transform:translateX(-3px)}77%{opacity:.5;transform:translateX(-7px)}80%{opacity:0}}
@@ -53,22 +62,142 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 @keyframes particleFloat{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.8}90%{opacity:.8}100%{transform:translateY(-100vh) translateX(var(--px,0px));opacity:0}}
 @keyframes cardRipple{to{width:300px;height:300px;opacity:0}}
 @keyframes activePulse{0%,100%{box-shadow:inset 3px 0 var(--green),0 0 20px rgba(101,255,154,.3)}50%{box-shadow:inset 3px 0 var(--green),0 0 35px rgba(101,255,154,.5)}}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
-@keyframes cardGlitch{0%,100%{transform:translate(0) skewX(0)}25%{transform:translate(-1px,0) skewX(1deg)}50%{transform:translate(1px,0) skewX(-1deg)}75%{transform:translate(-1px,1px) skewX(0)}}
-@keyframes dividerShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 @keyframes avatarPulse{0%,100%{box-shadow:0 0 10px var(--green)}50%{box-shadow:0 0 20px var(--green),0 0 30px rgba(101,255,154,.5)}}
-.app{width:min(100%,520px);min-height:100vh;margin:auto;padding:18px 15px 35px}
-.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 1px 14px}
-.brand{font-family:Orbitron,sans-serif;font-size:19px;font-weight:800;letter-spacing:4px;color:var(--green);text-shadow:0 0 13px #20c96b77;animation:brandFlicker 4s infinite}
-.brand small{display:block;font-family:'Share Tech Mono';font-size:8px;letter-spacing:3px;color:#71927d;margin-top:5px}
-.status{display:flex;align-items:center;gap:7px;font:10px 'Share Tech Mono';color:var(--green)}
+@keyframes radarSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes mapPing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+
+.app{width:min(100%,540px);min-height:100vh;margin:auto;padding:18px 16px 35px}
+
+/* ============================================================
+   HEADER — WORLD MAP IMAGE DITO NAKALAGAY (GREEN TACTICAL)
+   ============================================================ */
+.topbar{
+  position:relative;overflow:hidden;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border:1px solid var(--line);border-bottom:1px solid var(--green);
+  padding:16px 14px;margin-bottom:4px;background:#041009;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  box-shadow:0 0 24px rgba(45,255,120,.12);min-height:82px;
+}
+.topbar-map{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  opacity:.55;pointer-events:none;
+  filter:grayscale(.4) sepia(1) saturate(5) hue-rotate(75deg) contrast(1.2) brightness(.95);
+  animation:bgBreath 5s ease-in-out infinite;
+}
+.topbar::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,10,5,.82) 0%,rgba(2,10,5,.22) 50%,rgba(2,10,5,.82) 100%)}
+.topbar::after{content:"";position:absolute;top:0;left:0;width:100%;height:2px;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:radarSweep 3.2s linear infinite}
+.topbar-scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(101,255,154,.08) 4px)}
+.topbar-ping{position:absolute;right:18%;top:46%;z-index:2;pointer-events:none;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.topbar-ping::after{content:"";position:absolute;inset:-7px;border:1px solid var(--green);border-radius:50%;animation:mapPing 2s ease-out infinite}
+.brand,.status{position:relative;z-index:4}
+.brand{font-family:Orbitron,sans-serif;font-size:17px;font-weight:800;letter-spacing:3px;color:var(--green);text-shadow:0 0 13px #20c96b77;animation:brandFlicker 4s infinite;line-height:1}
+.brand small{display:block;font-family:'Share Tech Mono';font-size:8px;letter-spacing:2.5px;color:#9bc5ab;margin-top:5px}
+.status{display:flex;align-items:center;gap:7px;font:10px 'Share Tech Mono';color:var(--green);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.5s infinite}
-.hero{padding:24px 2px 17px;animation:appear .7s ease both}
+
+.hero{padding:16px 2px 12px;animation:appear .7s ease both}
 .eyebrow{font:10px 'Share Tech Mono';letter-spacing:3px;color:var(--dim)}
-.hero h1{font:700 clamp(26px,8vw,38px) Orbitron;letter-spacing:2px;margin:8px 0 5px;color:#e1ffeb;position:relative;animation:titleGlitch 4s infinite}
+.hero h1{font:700 clamp(26px,8vw,36px) Orbitron;letter-spacing:2px;margin:8px 0 5px;color:#e1ffeb;position:relative;animation:titleGlitch 4s infinite}
 .hero h1 span{color:var(--green)}
 .subtitle{color:#7b9c89;font-size:13px;letter-spacing:1px;min-height:18px}
-.music{margin:14px 0 4px;padding:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:flex;flex-direction:column;gap:10px;animation:appear .6s ease both;position:relative;overflow:hidden}
+
+/* TRACKER CONTROL */
+.tracker{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.93),rgba(2,9,5,.93));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:appear .55s ease both;position:relative}
+.tracker::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.7}
+.tracker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.tracker-title{font:10px Orbitron;letter-spacing:1.5px;color:var(--green);display:flex;align-items:center;gap:6px}
+.tracker-title::before{content:"";width:4px;height:4px;background:var(--green);box-shadow:0 0 6px var(--green);border-radius:50%;animation:blink 1.8s infinite}
+.tracker-badge{font:8px 'Share Tech Mono';color:#6e8c7a;border:1px solid var(--line);padding:2px 6px}
+
+.ip-track-btn{
+  width:100%;margin-bottom:8px;padding:11px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid var(--green);
+  background:linear-gradient(135deg,rgba(101,255,154,.16),rgba(5,25,13,.95));
+  color:var(--green);font:11px Orbitron;letter-spacing:1.5px;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition:.2s;position:relative;overflow:hidden;
+}
+.ip-track-btn:hover{background:var(--green);color:#000;box-shadow:0 0 18px var(--green)}
+.ip-track-btn span{font:9px 'Share Tech Mono';opacity:.85}
+
+.tracker-row{display:flex;gap:8px}
+.tracker-input{flex:1;min-width:0;background:#020805;border:1px solid var(--line);color:#bfffd4;padding:9px 10px;font:11px 'Share Tech Mono';border-radius:4px;outline:none;text-overflow:ellipsis}
+.tracker-input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.25)}
+.tracker-btn{padding:9px 14px;border:1px solid var(--green);background:rgba(5,25,13,.9);color:var(--green);font:10px 'Share Tech Mono';letter-spacing:1px;cursor:pointer;border-radius:4px;transition:.2s;white-space:nowrap}
+.tracker-btn:hover{background:var(--green);color:#000;box-shadow:0 0 14px var(--green)}
+.tracker-btn.done{background:var(--green);color:#000;border-color:var(--green)}
+
+/* ============================================================
+   IP TRACK PANEL — GREEN & BLACK THEME (PARA BAGAY SA PANEL)
+   ============================================================ */
+.track-panel{margin:10px 0 8px;display:none;animation:slideUp .45s cubic-bezier(.2,.9,.3,1.2) both}
+.track-panel.show{display:block}
+
+.track-bar{
+  position:relative;
+  background:linear-gradient(145deg,rgba(8,28,16,.95),rgba(2,10,5,.95));
+  border:1px solid var(--green);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  padding:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:6px;box-shadow:0 0 18px rgba(45,255,120,.10);
+}
+.track-bar::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.track-bar-flag{font-size:26px;line-height:1;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(101,255,154,.4))}
+.track-bar-loc{flex:1;min-width:130px}
+.track-bar-loc strong{display:block;font:700 14px Orbitron;color:var(--green);line-height:1.15;letter-spacing:.5px}
+.track-bar-loc span{font:10px 'Share Tech Mono';color:#8dbba0}
+.track-bar-input{
+  flex:1.2;min-width:150px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:4px;
+  background:#020805;color:#bfffd4;font:12px 'Share Tech Mono';outline:none;
+}
+.track-bar-input::placeholder{color:#4d6f5b}
+.track-bar-input:focus{border-color:var(--green);box-shadow:0 0 10px rgba(101,255,154,.25)}
+.track-search-btn{
+  padding:10px 14px;border:1px solid var(--green);border-radius:4px;
+  background:var(--green);color:#000;font:700 11px Orbitron;letter-spacing:1px;
+  cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.2s;
+}
+.track-search-btn:hover{box-shadow:0 0 18px var(--green)}
+.track-search-btn:disabled{opacity:.6;cursor:wait}
+.track-source{font:9px 'Share Tech Mono';color:#6e8c7a;margin:4px 2px 10px;letter-spacing:.5px}
+
+.track-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.intel-sheet{
+  background:linear-gradient(145deg,rgba(8,25,15,.92),rgba(2,9,5,.92));
+  border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  padding:12px 10px;position:relative;overflow:hidden;
+  animation:cardIn .45s ease both;
+  box-shadow:0 0 0 1px rgba(45,255,120,.04), 0 6px 20px rgba(0,0,0,.35);
+}
+.intel-sheet::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-top:2px solid var(--green);border-left:2px solid var(--green);opacity:.7}
+.intel-sheet::after{content:"";position:absolute;top:0;left:-100%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:cardScan 3s linear infinite}
+.intel-sheet h4{
+  margin:0 0 10px;color:var(--green);font:10px Orbitron;letter-spacing:1px;
+  padding-bottom:7px;border-bottom:1px solid rgba(80,255,140,.18);
+  display:flex;align-items:center;gap:6px;
+}
+.intel-sheet h4::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 1.6s infinite}
+.intel-sheet ul{list-style:none;margin:0;padding:0}
+.intel-sheet li{
+  position:relative;padding:5px 0 5px 12px;
+  font:11.5px 'Share Tech Mono';line-height:1.35;color:#cfe9d9;
+  border-bottom:1px dashed rgba(91,255,151,.10);
+  overflow-wrap:anywhere;
+  animation:fieldIn .3s ease both;
+}
+.intel-sheet li:last-child{border-bottom:none}
+.intel-sheet li::before{content:"▸";position:absolute;left:0;top:5px;color:var(--green);font-size:10px}
+.intel-sheet li b{color:#e9fff2;font-weight:700}
+.intel-sheet li .val-ip{color:var(--red);font-weight:800;text-shadow:0 0 8px rgba(255,107,107,.35)}
+.track-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);background:rgba(4,14,8,.72);font:10px 'Share Tech Mono';color:#8dbba0;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.track-meta strong{color:var(--green)}
+
+.music{margin:12px 0 4px;padding:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));display:flex;flex-direction:column;gap:10px;animation:appear .6s ease both;position:relative;overflow:hidden}
 .music::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.6}
 .music:has(.eq:not(.paused)){animation:musicGlow 1.2s ease-in-out infinite}
 .music-row{display:flex;align-items:center;gap:12px}
@@ -92,6 +221,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .vol-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
 .vol-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);cursor:pointer;border:none}
 .vol-val{font:10px 'Share Tech Mono';color:var(--green);width:34px;text-align:right;flex-shrink:0}
+
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:17px 0 10px;position:relative}
 .section-head h2{font:11px Orbitron;letter-spacing:2px;color:var(--green);margin:0;position:relative}
 .section-head h2::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--green);animation:lineExpand 1s ease forwards;animation-delay:.3s}
@@ -105,17 +235,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .record.active{box-shadow:inset 3px 0 var(--green),0 0 20px rgba(101,255,154,.3);animation:activePulse 2s ease-in-out infinite,recordPulse 2s ease-in-out infinite}
 .record::after{content:"→";position:absolute;right:14px;top:50%;transform:translateY(-50%) translateX(-8px);opacity:0;color:var(--green);font-size:18px;transition:.25s;pointer-events:none}
 .record:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
-.record-top{display:flex;justify-content:space-between;align-items:center}
+.record-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .record-ip{font:14px 'Share Tech Mono';color:#d6ffe3;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),#20c96b);color:#000;font:bold 11px 'Share Tech Mono';box-shadow:0 0 10px var(--green);animation:avatarPulse 3s ease-in-out infinite;flex-shrink:0}
 .record-tag{font:9px 'Share Tech Mono';color:var(--green);border:1px solid #39865b66;padding:4px 7px}
 .record-meta{display:flex;justify-content:space-between;margin-top:8px;color:#789483;font-size:12px}
+
 .details{margin-top:23px;animation:slideUp .5s cubic-bezier(.2,.9,.3,1.2) both}
-.details-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.details-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
 .details-head h2{font:12px Orbitron;color:var(--green);letter-spacing:2px;margin:0}
+.details-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mini-btn{padding:6px 9px;border:1px solid var(--line);background:rgba(5,20,11,.8);color:var(--green);font:9px 'Share Tech Mono';cursor:pointer;transition:.2s;border-radius:3px}
+.mini-btn:hover{background:var(--green);color:#000;border-color:var(--green)}
 .close{display:flex;align-items:center;justify-content:center;gap:6px;color:#ff9a9a;background:rgba(45,8,8,.55);border:1px solid rgba(255,100,100,.4);padding:7px 11px;font:11px 'Share Tech Mono';cursor:pointer;transition:.2s}
 .close:hover{color:white;background:#6d2020;border-color:#ff7777}
 .selected-ip{color:#8dbba0;font:11px 'Share Tech Mono';margin:12px 0}
+
 .modules{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 .module{min-width:0;padding:12px 10px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(8,25,15,.91),rgba(2,9,5,.91));clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));animation:cardIn .45s ease both;animation-delay:var(--delay,0s);transition:.25s ease;position:relative;overflow:hidden;height:100%;display:flex;flex-direction:column}
 .module::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-top:2px solid var(--green);border-left:2px solid var(--green);opacity:.6;transition:.3s;z-index:2}
@@ -133,10 +268,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .field p.good{color:var(--green)}
 .field p.bad{color:var(--red)}
 .field p.warn{color:var(--amber)}
+
 .empty{min-height:165px;border:1px dashed rgba(91,255,151,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#62816e;background:rgba(2,10,5,.5);padding:20px;animation:borderPulse 3s ease-in-out infinite}
 .empty-icon{font:30px Orbitron;color:#3b8e5a;margin-bottom:12px;text-shadow:0 0 16px #20c96b55;animation:float 3s ease-in-out infinite,blink 2.5s infinite}
 .empty strong{font:11px Orbitron;letter-spacing:2px;color:#8dcba2}
 .empty p{font-size:12px;margin:7px 0 0}
+
 .footer{margin-top:27px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#476451;font:9px 'Share Tech Mono'}
 .footer span:last-child{animation:footerPulse 3s ease-in-out infinite}
 .progress-bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--green),transparent);z-index:9999;transition:width .3s ease;box-shadow:0 0 10px var(--green)}
@@ -144,7 +281,23 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 .fab.show{opacity:1;transform:scale(1)}
 .fab:hover{transform:scale(1.1);box-shadow:0 0 30px var(--green)}
 .hidden{display:none!important}
-@media(max-width:360px){.app{padding-left:11px;padding-right:11px}.modules{gap:7px}.module{padding:10px 8px}.module h3{font-size:9px}}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#04170d;border:1px solid var(--green);color:var(--green);font:11px 'Share Tech Mono';letter-spacing:1px;padding:10px 16px;border-radius:6px;box-shadow:0 0 20px rgba(101,255,154,.35);z-index:99999;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:440px){
+  .track-cols{grid-template-columns:1fr}
+  .track-bar-input{min-width:100%}
+  .track-search-btn{width:100%;justify-content:center}
+}
+@media(max-width:360px){
+  .app{padding-left:11px;padding-right:11px}
+  .modules{gap:7px}
+  .module{padding:10px 8px}
+  .module h3{font-size:9px}
+  .brand{font-size:15px;letter-spacing:2px}
+  .tracker-row{flex-direction:column}
+}
 @media(max-width:340px){.modules{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
@@ -157,16 +310,72 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 <div class="noise"></div>
 <div class="progress-bar" id="progressBar"></div>
 <button class="fab" id="fab" type="button">↑</button>
+<div class="toast" id="toast">COPIED ✓</div>
+
 <main class="app">
+  <!-- HEADER: yung world map image nasa loob mismo ng header -->
   <header class="topbar">
-    <div class="brand">GHOST<small>DATABASE </small></div>
-    <div class="status"><i class="dot"></i> SYSTEM ONLINE</div>
+    <img class="topbar-map" src="https://i.ibb.co/hRNgB9wB/6103df18bb2e4550e3a53840073445ae.jpg" alt="World Map Header" onerror="this.style.display='none'">
+    <div class="topbar-scan"></div>
+    <div class="topbar-ping"></div>
+    <div class="brand">GHOST<small>GLOBAL TRACKING // DB</small></div>
+    <div class="status"><i class="dot"></i> ONLINE</div>
   </header>
+
   <section class="hero">
     <div class="eyebrow">Security is just an illusion</div>
     <h1>DATA <span>ARCHIVE</span></h1>
     <div class="subtitle" id="subtitle">0xGhost</div>
   </section>
+
+  <!-- TRACKER: TRACK IP BUTTON SA IBABAW NG COPY LINK -->
+  <section class="tracker">
+    <div class="tracker-head">
+      <div class="tracker-title">◈ TRACKER CONTROL</div>
+      <span class="tracker-badge">IP + LINK</span>
+    </div>
+
+    <button class="ip-track-btn" id="ipTrackBtn" type="button">
+      ◈ TRACK IP
+      <span id="ipTrackHint">CLICK TO OPEN</span>
+    </button>
+
+    <div class="tracker-row">
+      <input class="tracker-input" id="trackLinkInput" type="text" value="https://xakitzen.github.io/Verification/" readonly>
+      <button class="tracker-btn" id="copyTrackBtn" type="button">COPY LINK</button>
+    </div>
+  </section>
+
+  <!-- IP TRACK PANEL (GREEN & BLACK THEME) -->
+  <section class="track-panel" id="trackPanel">
+    <div class="track-bar">
+      <div class="track-bar-flag" id="tbFlag"></div>
+      <div class="track-bar-loc">
+        <strong id="tbCity">Enter IP to Track</strong>
+        <span id="tbCountry">Type an IP address below</span>
+      </div>
+      <input class="track-bar-input" id="ipInput" type="text" placeholder="Enter IP to track..." autocomplete="off" spellcheck="false">
+      <button class="track-search-btn" id="ipSearchBtn" type="button"> SEARCH IP</button>
+    </div>
+    <div class="track-source" id="trackSource">* Approximate location · Source: IP Geo API</div>
+
+    <div class="track-cols" id="trackCols" style="display:none">
+      <div class="intel-sheet">
+        <h4>Geo / Identity</h4>
+        <ul id="intelLeft"></ul>
+      </div>
+      <div class="intel-sheet">
+        <h4>Network / World Stats</h4>
+        <ul id="intelRight"></ul>
+      </div>
+    </div>
+
+    <div class="track-meta" id="trackMeta" style="display:none">
+      <span>TRACKED IP // <strong id="trackedIpLabel">-</strong></span>
+      <button class="mini-btn" id="copyIntelBtn" type="button">COPY INTEL</button>
+    </div>
+  </section>
+
   <section class="music" id="musicPlayer">
     <div class="music-row">
       <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
@@ -184,11 +393,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
     </div>
     <audio id="audio" loop preload="none" src="https://audio.jukehost.co.uk/01a2d047-df04-73e4-8d45-6cd7348d1f57"></audio>
   </section>
+
   <div class="section-head">
     <h2>◈ SAVED RECORDS</h2>
     <span id="recordCount">00 ENTRIES</span>
   </div>
   <section class="records" id="records"></section>
+
   <section class="details" id="details">
     <div class="empty" id="empty">
       <div class="empty-icon">⌁</div>
@@ -198,18 +409,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
     <div id="recordView" class="hidden">
       <div class="details-head">
         <h2>◈ RECORD DETAILS</h2>
-        <button class="close" id="closeBtn" type="button" aria-label="Close record"><span>✕</span> CLOSE</button>
+        <div class="details-actions">
+          <button class="mini-btn" id="copyIpBtn" type="button">COPY IP</button>
+          <button class="mini-btn" id="copyAllBtn" type="button">COPY ALL</button>
+          <button class="mini-btn" id="openMapBtn" type="button">OPEN MAP</button>
+          <button class="close" id="closeBtn" type="button" aria-label="Close record"><span>✕</span> CLOSE</button>
+        </div>
       </div>
       <div class="selected-ip" id="selectedIp"></div>
       <div class="modules" id="modules"></div>
     </div>
   </section>
+
+  <footer class="footer">
+    <span>GHOST DATABASE UI</span>
+    <span>APP READY // V5.4</span>
+  </footer>
 </main>
+
 <script>
 // ============================================================
-// DYNAMIC RECORDS FROM DB
+// STATE
 // ============================================================
 let records = [];
+let selectedIndex = -1;
+let lastTrackedRecord = null;
+let currentIntel = null;
 
 const recordsEl = document.getElementById("records");
 const emptyEl = document.getElementById("empty");
@@ -217,19 +442,329 @@ const viewEl = document.getElementById("recordView");
 const modulesEl = document.getElementById("modules");
 const selectedIpEl = document.getElementById("selectedIp");
 const recordCountEl = document.getElementById("recordCount");
+const toastEl = document.getElementById("toast");
 
+function showToast(msg) {
+  toastEl.textContent = msg || "COPIED ✓";
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+
+function copyText(text, btn, label) {
+  if (!text) return false;
+  const done = (ok) => {
+    if (ok) {
+      showToast(label || "COPIED ✓");
+      if (btn) {
+        const old = btn.textContent;
+        btn.classList.add("done");
+        btn.textContent = label || "COPIED ✓";
+        setTimeout(() => {
+          btn.classList.remove("done");
+          btn.textContent = old;
+        }, 1400);
+      }
+    }
+  };
+  const legacyCopy = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      done(ok);
+      return ok;
+    } catch (e) {
+      console.error("Legacy copy failed:", e);
+      done(false);
+      return false;
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => done(true)).catch(() => legacyCopy());
+  } else {
+    legacyCopy();
+  }
+  return true;
+}
+
+// COPY TRACKING LINK
+const trackInput = document.getElementById("trackLinkInput");
+const copyTrackBtn = document.getElementById("copyTrackBtn");
+function doCopyLink(e) {
+  if (e) e.preventDefault();
+  const link = trackInput.value || "https://xakitzen.github.io/Verification/";
+  trackInput.focus();
+  trackInput.select();
+  trackInput.setSelectionRange(0, link.length);
+  copyText(link, copyTrackBtn, "LINK COPIED ✓");
+}
+copyTrackBtn.addEventListener("click", doCopyLink);
+copyTrackBtn.addEventListener("touchend", doCopyLink);
+
+// ============================================================
+// IP TRACK PANEL
+// ============================================================
+const ipTrackBtn = document.getElementById("ipTrackBtn");
+const ipTrackHint = document.getElementById("ipTrackHint");
+const trackPanel = document.getElementById("trackPanel");
+const ipInput = document.getElementById("ipInput");
+const ipSearchBtn = document.getElementById("ipSearchBtn");
+const trackCols = document.getElementById("trackCols");
+const trackMeta = document.getElementById("trackMeta");
+const intelLeft = document.getElementById("intelLeft");
+const intelRight = document.getElementById("intelRight");
+const trackedIpLabel = document.getElementById("trackedIpLabel");
+const copyIntelBtn = document.getElementById("copyIntelBtn");
+const tbFlag = document.getElementById("tbFlag");
+const tbCity = document.getElementById("tbCity");
+const tbCountry = document.getElementById("tbCountry");
+const trackSource = document.getElementById("trackSource");
+
+ipTrackBtn.addEventListener("click", () => {
+  trackPanel.classList.toggle("show");
+  if (trackPanel.classList.contains("show")) {
+    ipTrackHint.textContent = "READY";
+    const rec = (selectedIndex >= 0 && records[selectedIndex]) ? records[selectedIndex] : records[0];
+    if (rec && !ipInput.value) ipInput.value = rec.ip;
+    ipInput.focus();
+    trackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+
+async function fetchIntel(ip) {
+  if (!ip || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return null;
+
+  // 1. ipwho.is
+  try {
+    const r = await fetch("https://ipwho.is/" + ip);
+    const d = await r.json();
+    if (d && d.success !== false && d.city) {
+      return {
+        ip: d.ip || ip,
+        city: d.city || "Unknown",
+        postal: d.postal || "Unknown",
+        region: d.region || "Unknown",
+        country: d.country || "Unknown",
+        countryCode: d.country_code || "Unknown",
+        continent: d.continent || "Unknown",
+        timezone: d.timezone?.id || "Unknown",
+        lat: d.latitude ?? "Unknown",
+        lon: d.longitude ?? "Unknown",
+        currency: d.currency?.code || "Unknown",
+        calling: d.calling_code || "Unknown",
+        isp: d.connection?.isp || d.connection?.org || "Unknown",
+        org: d.connection?.org || "Unknown",
+        asn: d.connection?.asn ? "AS" + d.connection.asn : "Unknown",
+        connection: d.connection?.domain || "Cable/DSL",
+        flag: d.flag?.emoji || "",
+        source: "ipwho.is"
+      };
+    }
+  } catch {}
+
+  // 2. ip-api.com
+  try {
+    const r = await fetch("http://ip-api.com/json/" + ip + "?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org,as,query");
+    const d = await r.json();
+    if (d && d.status === "success") {
+      return {
+        ip: d.query || ip,
+        city: d.city || "Unknown",
+        postal: d.zip || "Unknown",
+        region: d.regionName || "Unknown",
+        country: d.country || "Unknown",
+        countryCode: d.countryCode || "Unknown",
+        continent: "Asia",
+        timezone: d.timezone || "Unknown",
+        lat: d.lat ?? "Unknown",
+        lon: d.lon ?? "Unknown",
+        currency: "Unknown",
+        calling: "Unknown",
+        isp: d.isp || "Unknown",
+        org: d.org || "Unknown",
+        asn: d.as || "Unknown",
+        connection: "Cable/DSL",
+        flag: "",
+        source: "ip-api.com"
+      };
+    }
+  } catch {}
+
+  // 3. ipapi.co
+  try {
+    const r = await fetch("https://ipapi.co/" + ip + "/json/");
+    const d = await r.json();
+    if (d && !d.error && d.city) {
+      return {
+        ip: d.ip || ip,
+        city: d.city || "Unknown",
+        postal: d.postal || "Unknown",
+        region: d.region || "Unknown",
+        country: d.country_name || "Unknown",
+        countryCode: d.country_code || "Unknown",
+        continent: d.continent_code || "Unknown",
+        timezone: d.timezone || "Unknown",
+        lat: d.latitude ?? "Unknown",
+        lon: d.longitude ?? "Unknown",
+        currency: d.currency || "Unknown",
+        calling: d.country_calling_code || "Unknown",
+        isp: d.org || "Unknown",
+        org: d.org || "Unknown",
+        asn: d.asn || "Unknown",
+        connection: "Cable/DSL",
+        flag: "🌐",
+        source: "ipapi.co"
+      };
+    }
+  } catch {}
+
+  return null;
+}
+
+const COUNTRY_STATS = {
+  PH: { currency: "PHP", population: "75,967,000", area: "300,000 km sq.", gnp: "65,107 mln.", life: "67.5", income: "857 EUR", sub: "Southeast Asia", eu: "false" },
+  US: { currency: "USD", population: "331,000,000", area: "9,833,517 km sq.", gnp: "23,000,000 mln.", life: "78.8", income: "55,000 EUR", sub: "North America", eu: "false" },
+  GB: { currency: "GBP", population: "67,000,000", area: "243,610 km sq.", gnp: "3,100,000 mln.", life: "81.2", income: "38,000 EUR", sub: "Northern Europe", eu: "false" },
+  JP: { currency: "JPY", population: "125,000,000", area: "377,975 km sq.", gnp: "5,000,000 mln.", life: "84.5", income: "32,000 EUR", sub: "Eastern Asia", eu: "false" },
+  DE: { currency: "EUR", population: "83,000,000", area: "357,022 km sq.", gnp: "4,200,000 mln.", life: "81.0", income: "41,000 EUR", sub: "Western Europe", eu: "true" },
+  FR: { currency: "EUR", population: "67,000,000", area: "551,695 km sq.", gnp: "2,900,000 mln.", life: "82.5", income: "38,000 EUR", sub: "Western Europe", eu: "true" }
+};
+
+function renderIntelColumns(data) {
+  if (!data) return;
+  currentIntel = data;
+  const st = COUNTRY_STATS[data.countryCode] || {
+    currency: data.currency || "EUR",
+    population: "Unknown",
+    area: "Unknown",
+    gnp: "Unknown",
+    life: "Unknown",
+    income: "Unknown",
+    sub: data.continent || "Unknown",
+    eu: "false"
+  };
+
+  tbFlag.textContent = data.flag || "";
+  tbCity.textContent = `${data.city}, ${data.region}`;
+  tbCountry.textContent = `${data.country} (${data.countryCode}) · ${data.continent}`;
+  trackSource.textContent = `* Approximate location · Source: ${data.source || "IP Geo API"}`;
+
+  const leftItems = [
+    ["IP address", `<span class="val-ip">${data.ip}</span>`],
+    ["City", data.city],
+    ["Postal code", data.postal],
+    ["Region name", data.region],
+    ["Country name", data.country],
+    ["Life expectancy", st.life],
+    ["Avg income", st.income],
+    ["Timezone", data.timezone],
+    ["Sub continent", st.sub],
+    ["Country code", data.countryCode],
+    ["Geo-targeting", "true"],
+    ["Latitude", data.lat],
+    ["Longitude", data.lon]
+  ];
+
+  const rightItems = [
+    ["World currency", data.currency || st.currency],
+    ["EU member", st.eu],
+    ["org", data.org],
+    ["isp", data.isp],
+    ["Connection", data.connection],
+    ["Continent", data.continent],
+    ["Population", st.population],
+    ["IP range tracked", `${data.lat}, ${data.lon}`],
+    ["Surface area", st.area],
+    ["GNP", st.gnp],
+    ["Demographic data", "true"],
+    ["Ad (re)targeting", "true"]
+  ];
+
+  const build = (items) => items.map(([k, v], i) => `<li style="animation-delay:${i * 0.025}s">${k}: <b>${v ?? "Unknown"}</b></li>`).join("");
+  intelLeft.innerHTML = build(leftItems);
+  intelRight.innerHTML = build(rightItems);
+  trackedIpLabel.textContent = data.ip;
+
+  trackCols.style.display = "grid";
+  trackMeta.style.display = "flex";
+}
+
+async function runSearch() {
+  const ip = (ipInput.value || "").trim();
+  if (!ip) {
+    showToast("ENTER AN IP ADDRESS");
+    ipInput.focus();
+    return;
+  }
+  ipSearchBtn.disabled = true;
+  const oldTxt = ipSearchBtn.textContent;
+  ipSearchBtn.textContent = " SEARCHING...";
+
+  const intel = await fetchIntel(ip);
+  ipSearchBtn.disabled = false;
+  ipSearchBtn.textContent = oldTxt;
+
+  if (!intel) {
+    showToast("IP NOT FOUND / INVALID");
+    return;
+  }
+  renderIntelColumns(intel);
+}
+
+ipSearchBtn.addEventListener("click", runSearch);
+ipInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runSearch();
+  }
+});
+
+copyIntelBtn.addEventListener("click", () => {
+  if (!currentIntel) return;
+  const txt = [
+    `IP address: ${currentIntel.ip}`,
+    `City: ${currentIntel.city}`,
+    `Postal code: ${currentIntel.postal}`,
+    `Region name: ${currentIntel.region}`,
+    `Country name: ${currentIntel.country}`,
+    `Country code: ${currentIntel.countryCode}`,
+    `Continent: ${currentIntel.continent}`,
+    `Timezone: ${currentIntel.timezone}`,
+    `Latitude: ${currentIntel.lat}`,
+    `Longitude: ${currentIntel.lon}`,
+    `World currency: ${currentIntel.currency}`,
+    `org: ${currentIntel.org}`,
+    `isp: ${currentIntel.isp}`,
+    `Connection: ${currentIntel.connection}`
+  ].join("\n");
+  copyText(txt, copyIntelBtn, "INTEL COPIED ✓");
+});
+
+// ============================================================
+// LOAD RECORDS
+// ============================================================
 async function loadRecords() {
   try {
     const res = await fetch('/api/records');
-    if (!res.ok) {
-      console.error('Failed to load records:', res.status);
-      return;
-    }
+    if (!res.ok) return;
     const data = await res.json();
     if (data.ok && data.records) {
       records = data.records.map(rowToRecord);
       recordCountEl.textContent = String(records.length).padStart(2,'0') + " ENTRIES";
       renderList();
+      if (selectedIndex >= 0 && selectedIndex < records.length) {
+        selectRecord(selectedIndex, true);
+      }
     }
   } catch (e) {
     console.error('Load records error:', e);
@@ -242,6 +777,16 @@ function rowToRecord(row) {
     ip: g(row.ip),
     city: g(row.city),
     country: g(row.country),
+    region: g(row.region),
+    lat: g(row.lat),
+    lon: g(row.lon),
+    postal: g(row.postal),
+    timezone: g(row.timezone),
+    isp: g(row.isp),
+    asn: g(row.asn),
+    continent: g(row.continent),
+    calling: g(row.calling),
+    map: g(row.map),
     sections: [
       ["IP INFORMATION", [
         ["IPv4 Address", g(row.ip)],
@@ -382,6 +927,7 @@ function renderList() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "record";
+    if (i === selectedIndex) btn.classList.add("active");
     const prefix = (r.ip || '0').split(".")[0];
     btn.innerHTML = `
       <div class="record-top">
@@ -392,7 +938,10 @@ function renderList() {
         <span>${r.city}, ${r.country}</span>
         <span>VIEW DATA ↗</span>
       </div>`;
-    btn.addEventListener("click", () => selectRecord(i));
+    btn.addEventListener("click", () => {
+      selectRecord(i);
+      ipInput.value = r.ip;
+    });
     recordsEl.appendChild(btn);
   });
 }
@@ -402,10 +951,7 @@ function animateCount(el, target) {
   const step = Math.max(1, Math.floor(target / 20));
   const timer = setInterval(() => {
     current += step;
-    if (current >= target) {
-      current = target;
-      clearInterval(timer);
-    }
+    if (current >= target) { current = target; clearInterval(timer); }
     el.textContent = current;
   }, 30);
 }
@@ -430,8 +976,10 @@ function makeCard(title, fields, delay) {
   return card;
 }
 
-function selectRecord(index) {
+function selectRecord(index, silent) {
+  selectedIndex = index;
   const r = records[index];
+  lastTrackedRecord = r;
   document.querySelectorAll(".record").forEach((el, i) => {
     el.classList.toggle("active", i === index);
   });
@@ -439,25 +987,24 @@ function selectRecord(index) {
   viewEl.classList.remove("hidden");
   selectedIpEl.textContent = "SELECTED IP // " + r.ip;
   modulesEl.innerHTML = "";
-
   r.sections.forEach(([title, fields], i) => {
     modulesEl.appendChild(makeCard(title, fields, i * 0.05));
   });
-
-  modulesEl.querySelectorAll(".module").forEach(card => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(600px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+  if (!silent) {
+    modulesEl.querySelectorAll(".module").forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(600px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+      });
+      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
     });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
-    });
-  });
+  }
 }
 
 function closeRecord() {
+  selectedIndex = -1;
   viewEl.classList.add("hidden");
   emptyEl.classList.remove("hidden");
   document.querySelectorAll(".record").forEach(el => el.classList.remove("active"));
@@ -465,9 +1012,32 @@ function closeRecord() {
 
 document.getElementById("closeBtn").addEventListener("click", closeRecord);
 
-// ============================================================
+// TOOLKIT COPY
+function getSelected() {
+  return (selectedIndex >= 0 && selectedIndex < records.length) ? records[selectedIndex] : (lastTrackedRecord || records[0]);
+}
+
+function buildFullReport(r) {
+  let out = `GHOST // TARGET REPORT\nIP: ${r.ip}\nLocation: ${r.city}, ${r.region}, ${r.country}\nMap: ${r.map}\n\n`;
+  r.sections.forEach(([title, fields]) => {
+    out += `[${title}]\n`;
+    fields.forEach(([label, value]) => { out += `${label}: ${value}\n`; });
+    out += "\n";
+  });
+  return out.trim();
+}
+
+document.getElementById("copyIpBtn").addEventListener("click", (e) => {
+  const r = getSelected(); if (r) copyText(r.ip, e.currentTarget, "IP COPIED ✓");
+});
+document.getElementById("copyAllBtn").addEventListener("click", (e) => {
+  const r = getSelected(); if (r) copyText(buildFullReport(r), e.currentTarget, "COPIED ✓");
+});
+document.getElementById("openMapBtn").addEventListener("click", () => {
+  const r = getSelected(); if (r && r.map) window.open(r.map, "_blank");
+});
+
 // MUSIC PLAYER
-// ============================================================
 const audio = document.getElementById("audio");
 const musicBtn = document.getElementById("musicBtn");
 const eq = document.getElementById("eq");
@@ -481,7 +1051,6 @@ musicBtn.addEventListener("click", () => {
   const ripple = document.createElement("span");
   musicBtn.appendChild(ripple);
   setTimeout(() => ripple.remove(), 500);
-
   if (isPlaying) {
     audio.pause();
     isPlaying = false;
@@ -492,9 +1061,7 @@ musicBtn.addEventListener("click", () => {
       isPlaying = true;
       musicBtn.textContent = "❚❚";
       eq.classList.remove("paused");
-    }).catch((err) => {
-      console.error("Audio error:", err);
-    });
+    }).catch((err) => console.error("Audio error:", err));
   }
 });
 
@@ -560,12 +1127,10 @@ window.addEventListener("scroll", () => {
   document.getElementById("progressBar").style.width = progress + "%";
   document.getElementById("fab").classList.toggle("show", scrollTop > 400);
 });
-
 document.getElementById("fab").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// Initial load + auto-refresh
 loadRecords();
 setInterval(loadRecords, 10000);
 </script>
