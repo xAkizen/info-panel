@@ -1,4 +1,4 @@
-OPENCELLID_API_KEY=put_your_new_key_here
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+OPENCELLID_API_KEY=pk.43009ed8bbd98dde211623c7af9f55b7
+DATABASE_URL=postgresql://neondb_owner:npg_drOlFcb0A1PE@ep-sweet-queen-bri5g9pp-pooler.c-6.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 PORT=3000
 NODE_ENV=production
