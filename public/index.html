@@ -321,6 +321,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-6;background-image:linea
 @media(max-width:340px){.modules{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
+  <link rel="stylesheet" href="/map-enhancements.css">
 </head>
 <body>
 <div class="bg"></div>
@@ -1691,5 +1692,6 @@ document.getElementById("fab").addEventListener("click", () => {
 loadRecords();
 setInterval(loadRecords, 10000);
 </script>
+  <script src="/map-enhancements.js"></script>
 </body>
 </html>
