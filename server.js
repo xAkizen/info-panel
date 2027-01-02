@@ -1,34 +1,28 @@
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
-const axios = require('axios');
-const NodeCache = require('node-cache');
+const axios = require('axios'); // Better fetch with timeout
+const NodeCache = require('node-cache'); // For caching cell lookups
 const pool = require('./db');
 require('dotenv').config();
 
 const app = express();
-const cache = new NodeCache({ stdTTL: 600 }); // Cache results for 10 min
+const cache = new NodeCache({ stdTTL: 600 }); // Cache results for 10 mins
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cors({ origin: '*' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ============================================================
 // SERVE WEB PANEL
-// ============================================================
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// ============================================================
-// API — RECEIVE FROM GRABBER
-// ============================================================
+// API — RECEIVE FROM GRABBER (ORIGINAL LOGIC KEPT)
 app.post('/api/submit', async (req, res) => {
   try {
     const d = req.body || {};
-    if (!d || Object.keys(d).length === 0) {
-      return res.status(400).json({ ok: false, error: 'Empty payload' });
-    }
+    if (!d || Object.keys(d).length === 0) return res.status(400).json({ ok: false, error: 'Empty payload' });
 
     const cols = [
       'ip','ipv6','city','region','country','continent','lat','lon',
@@ -63,7 +57,6 @@ app.post('/api/submit', async (req, res) => {
       `INSERT INTO submissions (${cols.join(',')}) VALUES (${placeholders}) RETURNING id`,
       values
     );
-
     res.json({ ok: true, id: result.rows[0].id });
   } catch (e) {
     console.error('[SUBMIT ERROR]', e.message);
@@ -71,251 +64,105 @@ app.post('/api/submit', async (req, res) => {
   }
 });
 
-// ============================================================
 // API — GET RECORDS
-// ============================================================
 app.get('/api/records', async (req, res) => {
   try {
-    const { rows } = await pool.query(
-      'SELECT * FROM submissions ORDER BY created_at DESC LIMIT 200'
-    );
+    const { rows } = await pool.query('SELECT * FROM submissions ORDER BY created_at DESC LIMIT 200');
     res.json({ ok: true, records: rows });
   } catch (e) {
-    console.error('[RECORDS ERROR]', e.message);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
 
-// ============================================================
-// HELPER — OPENCELLID QUERY WITH RETRY
-// ============================================================
+// HELPER — OPENCELLID QUERY WITH RETRY & TIMEOUT
 async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
   const radios = ['gsm', 'lte', 'umts', 'nr'];
-  if (radio && !radios.includes(String(radio).toLowerCase())) {
-    radios.unshift(String(radio).toLowerCase());
-  }
+  if (radio && !radios.includes(String(radio).toLowerCase())) radios.unshift(String(radio).toLowerCase());
 
   const mncVariants = new Set([String(mnc)]);
-  if (String(mnc).startsWith('0') && String(mnc).length > 1) {
-    mncVariants.add(String(Number(mnc)));
-  } else if (String(mnc).length === 1) {
-    mncVariants.add('0' + String(mnc));
-  }
+  if (String(mnc).startsWith('0') && String(mnc).length > 1) mncVariants.add(String(Number(mnc)));
+  else if (String(mnc).length === 1) mncVariants.add('0' + String(mnc));
 
   let lastError = null;
 
   for (const mncTry of mncVariants) {
     for (const rad of radios) {
-      const params = new URLSearchParams({
-        key: apiKey,
-        mcc: String(mcc),
-        mnc: mncTry,
-        lac: String(lac),
-        cellid: String(cid),
-        radio: rad,
-        format: 'json'
-      });
-
+      const params = new URLSearchParams({ key: apiKey, mcc: String(mcc), mnc: mncTry, lac: String(lac), cellid: String(cid), radio: rad, format: 'json' });
       const url = `https://opencellid.org/cell/get?${params.toString()}`;
-
+      
       try {
-        const response = await axios.get(url, {
-          timeout: 8000,
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-            'Accept': 'application/json'
-          }
-        });
-
+        const response = await axios.get(url, { timeout: 8000, headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 12; Mobile)', 'Accept': 'application/json' } });
         const data = response.data;
-
-        if (data && data.lat && data.lon) {
-          return {
-            ok: true,
-            data,
-            mncUsed: mncTry,
-            radioUsed: rad
-          };
-        }
-
-        if (data && (data.error || data.message)) {
-          lastError = data.error || data.message;
-        } else if (!response.ok) {
-          lastError = `HTTP ${response.status}`;
-        } else {
-          lastError = 'Cell not found in OpenCelliD';
-        }
+        if (data && data.lat && data.lon) return { ok: true, data, mncUsed: mncTry, radioUsed: rad };
+        if (data && (data.error || data.message)) lastError = data.error || data.message;
+        else lastError = 'Cell not found';
       } catch (e) {
         lastError = e.code === 'ECONNABORTED' ? 'Timeout' : e.message;
       }
     }
   }
-
-  return { ok: false, error: lastError || 'Not found in OpenCelliD' };
+  return { ok: false, error: lastError || 'Not found' };
 }
 
-// ============================================================
-// API — CELL TOWER LOOKUP (CACHE → LOCAL DB → OPENCELLID)
-// ============================================================
+// API — CELL TOWER LOOKUP (CACHE → DB → API)
 app.get('/api/cell-lookup', async (req, res) => {
   const { mcc, mnc, lac, cid, radio } = req.query;
   const apiKey = process.env.OPENCELLID_API_KEY;
 
-  if (!mcc || !mnc || !lac || !cid) {
-    return res.status(400).json({ ok: false, error: 'Missing mcc, mnc, lac, or cid' });
-  }
+  if (!mcc || !mnc || !lac || !cid) return res.status(400).json({ ok: false, error: 'Missing params' });
+  if (!apiKey) return res.json({ ok: false, notFound: true, error: 'API Key missing on server', hint: 'Configure .env' });
 
-  // Validate API key exists
-  if (!apiKey || apiKey.trim() === '') {
-    return res.json({
-      ok: false,
-      notFound: true,
-      error: 'OPENCELLID_API_KEY not configured in .env',
-      hint: 'Add your OpenCelliD API key to the .env file on the server.'
-    });
-  }
-
-  // 0. Check cache first
   const cacheKey = `${mcc}:${mnc}:${lac}:${cid}`;
+  
+  // 1. Check Cache
   const cached = cache.get(cacheKey);
-  if (cached) {
-    return res.json({ ...cached, source: 'Cache' });
-  }
+  if (cached) return res.json({ ...cached, source: 'Cache' });
 
-  // 1. Check local Neon cell_towers DB
+  // 2. Check Local DB
   try {
-    const q = await pool.query(
-      `SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1`,
-      [String(mcc), String(mnc), String(lac), String(cid)]
-    );
+    const q = await pool.query(`SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1`, [String(mcc), String(mnc), String(lac), String(cid)]);
     if (q.rows.length > 0) {
       const t = q.rows[0];
-      const result = {
-        ok: true,
-        lat: t.lat,
-        lon: t.lon,
-        range: t.range,
-        samples: t.samples || 'N/A',
-        radio: t.radio || radio || 'GSM',
-        averageSignal: t.average_signal,
-        pci: t.pci,
-        bands: t.bands,
-        bearing: t.bearing,
-        sectorWidth: t.sector_width,
-        mcc: t.mcc,
-        mnc: t.mnc,
-        lac: t.lac,
-        cellid: t.cid,
-        source: 'Local Cell DB'
-      };
+      const result = { ok: true, lat: t.lat, lon: t.lon, range: t.range, samples: t.samples||'N/A', radio: t.radio||radio||'GSM', averageSignal: t.average_signal, pci: t.pci, bands: t.bands, bearing: t.bearing, sectorWidth: t.sector_width, mcc: t.mcc, mnc: t.mnc, lac: t.lac, cellid: t.cid, source: 'Local DB' };
       cache.set(cacheKey, result);
       return res.json(result);
     }
-  } catch (e) {
-    console.error('[LOCAL DB READ ERROR]', e.message);
-  }
+  } catch (e) { console.error('[DB READ ERR]', e.message); }
 
-  // 2. Query OpenCelliD with retry
+  // 3. Query OpenCelliD
   try {
     const result = await queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio);
-
     if (result.ok) {
       const d = result.data;
-      const lookupResult = {
-        ok: true,
-        lat: parseFloat(d.lat),
-        lon: parseFloat(d.lon),
-        range: d.range ? parseFloat(d.range) : 2000,
-        samples: d.samples ?? 'N/A',
-        radio: (d.radio || result.radioUsed || radio || 'GSM').toUpperCase(),
-        averageSignal: d.averageSignal ?? null,
-        mcc: d.mcc || mcc,
-        mnc: d.mnc || mnc,
-        lac: d.lac || lac,
-        cellid: d.cellid || cid,
-        source: 'OpenCelliD'
-      };
+      const lookupResult = { ok: true, lat: parseFloat(d.lat), lon: parseFloat(d.lon), range: d.range?parseFloat(d.range):2000, samples: d.samples??'N/A', radio: (d.radio||result.radioUsed||radio||'GSM').toUpperCase(), averageSignal: d.averageSignal??null, mcc: d.mcc||mcc, mnc: d.mnc||mnc, lac: d.lac||lac, cellid: d.cellid||cid, source: 'OpenCelliD' };
       cache.set(cacheKey, lookupResult);
       return res.json(lookupResult);
     }
-
-    return res.json({
-      ok: false,
-      notFound: true,
-      error: result.error,
-      hint: 'Cell not in OpenCelliD public DB. Enter GC coordinates from signaling/LocUp and save to local DB.'
-    });
+    return res.json({ ok: false, notFound: true, error: result.error, hint: 'Use GC Fallback' });
   } catch (e) {
-    console.error('[OPENCELLID ERROR]', e.message);
-    return res.json({
-      ok: false,
-      notFound: true,
-      error: 'OpenCelliD request failed: ' + e.message,
-      hint: 'Check your internet connection and API key validity.'
-    });
+    return res.json({ ok: false, notFound: true, error: 'API Request Failed: '+e.message });
   }
 });
 
-// ============================================================
-// API — SAVE MANUAL/GC CELL TOWER TO NEON DB
-// ============================================================
+// API — SAVE CELL TOWER
 app.post('/api/cell-save', async (req, res) => {
   try {
-    const {
-      mcc, mnc, lac, cid, radio, lat, lon, range,
-      samples, averageSignal, pci, bands, bearing, sectorWidth, source
-    } = req.body || {};
-
-    if (!mcc || !mnc || !lac || !cid || lat == null || lon == null) {
-      return res.status(400).json({ ok: false, error: 'Missing required fields' });
-    }
+    const { mcc, mnc, lac, cid, radio, lat, lon, range, samples, averageSignal, pci, bands, bearing, sectorWidth, source } = req.body || {};
+    if (!mcc || !mnc || !lac || !cid || lat==null || lon==null) return res.status(400).json({ ok: false, error: 'Missing fields' });
 
     const q = await pool.query(`
-      INSERT INTO cell_towers (
-        mcc, mnc, lac, cid, radio, lat, lon, range, samples,
-        average_signal, pci, bands, bearing, sector_width, source
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-      ON CONFLICT (mcc, mnc, lac, cid) DO UPDATE SET
-        radio = EXCLUDED.radio,
-        lat = EXCLUDED.lat,
-        lon = EXCLUDED.lon,
-        range = EXCLUDED.range,
-        samples = EXCLUDED.samples,
-        average_signal = EXCLUDED.average_signal,
-        pci = EXCLUDED.pci,
-        bands = EXCLUDED.bands,
-        bearing = EXCLUDED.bearing,
-        sector_width = EXCLUDED.sector_width,
-        source = EXCLUDED.source
-      RETURNING *
-    `, [
-      String(mcc), String(mnc), String(lac), String(cid),
-      radio || 'GSM',
-      parseFloat(lat), parseFloat(lon),
-      range ? parseFloat(range) : 2000,
-      samples || 'N/A',
-      averageSignal ? parseFloat(averageSignal) : null,
-      pci || null,
-      bands || null,
-      bearing ? parseFloat(bearing) : 0,
-      sectorWidth ? parseFloat(sectorWidth) : 120,
-      source || 'Manual GC'
-    ]);
-
-    // Invalidate cache for this tower
-    cache.del(`${mcc}:${mnc}:${lac}:${cid}`);
-
+      INSERT INTO cell_towers (mcc,mnc,lac,cid,radio,lat,lon,range,samples,average_signal,pci,bands,bearing,sector_width,source)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+      ON CONFLICT (mcc,mnc,lac,cid) DO UPDATE SET radio=EXCLUDED.radio,lat=EXCLUDED.lat,lon=EXCLUDED.lon,range=EXCLUDED.range,samples=EXCLUDED.samples,average_signal=EXCLUDED.average_signal,pci=EXCLUDED.pci,bands=EXCLUDED.bands,bearing=EXCLUDED.bearing,sector_width=EXCLUDED.sector_width,source=EXCLUDED.source
+      RETURNING *`, [String(mcc),String(mnc),String(lac),String(cid),radio||'GSM',parseFloat(lat),parseFloat(lon),range?parseFloat(range):2000,samples||'N/A',averageSignal?parseFloat(averageSignal):null,pci||null,bands||null,bearing?parseFloat(bearing):0,sectorWidth?parseFloat(sectorWidth):120,source||'Manual']);
+    
+    cache.del(`${mcc}:${mnc}:${lac}:${cid}`); // Invalidate cache on save
     res.json({ ok: true, tower: q.rows[0] });
   } catch (e) {
-    console.error('[CELL SAVE ERROR]', e.message);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
 
-// ============================================================
-// HEALTH
-// ============================================================
 app.get('/health', (req, res) => res.json({ ok: true }));
-
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`[SERVER] Listening on port ${PORT}`));
+app.listen(PORT, () => console.log(`[SERVER] Port ${PORT}`));
