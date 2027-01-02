@@ -1229,121 +1229,121 @@ function renderTowerOnCellMap(info) {
 }
 
 async function findCellHandler() {
-  cellStatus.className = "cell-status";
   updateMapHud();
-
   const mcc = cellMcc.value.trim();
   const mnc = cellMnc.value.trim();
   const lac = cellLac.value.trim();
   const cid = cellCid.value.trim();
   const radio = cellRadio.value;
 
-  if (!mcc || !mnc || !lac || !cid) {
-    cellStatus.className = "cell-status warn";
-    cellStatus.textContent = "Please fill in MCC, MNC, LAC/TAC, and CID.";
-    return;
+  const numericFields = { MCC: mcc, MNC: mnc, "LAC/TAC": lac, CID: cid };
+  for (const [name, value] of Object.entries(numericFields)) {
+    if (!/^\d+$/.test(value)) {
+      cellStatus.className = "cell-status warn";
+      cellStatus.textContent = `${name} must contain digits only.`;
+      return;
+    }
   }
 
   cellFindBtn.disabled = true;
   cellStatus.className = "cell-status";
-  cellStatus.textContent = "Checking local DB & OpenCelliD...";
-
+  cellStatus.textContent = "Checking local database, then OpenCelliD...";
+  cellResult.classList.remove("show");
   let loc = null;
-  let sourceNote = "";
+  let sourceNote = "No matching tower found";
+
   try {
-    const res = await fetch(
-      `/api/cell-lookup?mcc=${encodeURIComponent(mcc)}&mnc=${encodeURIComponent(mnc)}&lac=${encodeURIComponent(lac)}&cid=${encodeURIComponent(cid)}&radio=${encodeURIComponent(radio)}`
-    );
-    const data = await res.json();
-    if (data.ok) {
+    const params = new URLSearchParams({ mcc, mnc, lac, cid, radio });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let res;
+    try {
+      res = await fetch(`/api/cell-lookup?${params.toString()}`, {
+        signal: controller.signal,
+        headers: { "Accept": "application/json" }
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Lookup failed (HTTP ${res.status})`);
+
+    const lat = Number(data.lat);
+    const lon = Number(data.lon);
+    if (data.ok && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
       loc = {
-        lat: parseFloat(data.lat),
-        lon: parseFloat(data.lon),
-        range: parseFloat(cellRangeOverride.value) || data.range || 2000,
+        lat, lon,
+        range: Number(cellRangeOverride.value) > 0 ? Number(cellRangeOverride.value) : (Number(data.range) || 2000),
         samples: data.samples ?? "N/A",
         radio: data.radio || radio,
         averageSignal: data.averageSignal ?? null,
         pci: data.pci || cellPci.value.trim() || null,
         bands: data.bands || cellBands.value.trim() || null,
-        bearing: data.bearing != null ? data.bearing : (Number(cellBearing.value) || 0),
-        sectorWidth: data.sectorWidth != null ? data.sectorWidth : (Number(cellSectorWidth.value) || 120),
-        mcc: data.mcc || mcc,
-        mnc: data.mnc || mnc,
-        lac: data.lac || lac,
-        cid: data.cellid || cid,
-        source: data.source || "OpenCelliD"
+        bearing: data.bearing != null ? Number(data.bearing) : (Number(cellBearing.value) || 0),
+        sectorWidth: data.sectorWidth != null ? Number(data.sectorWidth) : (Number(cellSectorWidth.value) || 120),
+        mcc: data.mcc || mcc, mnc: data.mnc || mnc,
+        lac: data.lac || lac, cid: data.cellid || cid,
+        source: data.source || "Cell database"
       };
     } else {
-      sourceNote = data.error || "Not found in OpenCelliD";
+      sourceNote = data.error || "Cell not found in database";
     }
   } catch (e) {
-    sourceNote = e.message;
+    sourceNote = e.name === "AbortError" ? "Lookup timed out after 15 seconds" : (e.message || "Network error");
   }
 
-  // Fallback to GC coordinates if OpenCelliD missing (rural 2G PH cell)
+  // Manual coordinates are an explicitly entered fallback, not a live device location.
   let usedFallback = false;
   if (!loc) {
-    const gcLat = parseFloat(cellGcLat.value);
-    const gcLon = parseFloat(cellGcLon.value);
-    if (!isNaN(gcLat) && !isNaN(gcLon)) {
+    const gcLat = Number(cellGcLat.value);
+    const gcLon = Number(cellGcLon.value);
+    if (cellGcLat.value.trim() && cellGcLon.value.trim() && Number.isFinite(gcLat) && Number.isFinite(gcLon) && gcLat >= -90 && gcLat <= 90 && gcLon >= -180 && gcLon <= 180) {
       loc = {
-        lat: gcLat,
-        lon: gcLon,
-        range: parseFloat(cellRangeOverride.value) || 2000,
-        samples: "N/A (GC Fallback)",
-        radio: radio,
-        averageSignal: cellSignal.value ? parseFloat(cellSignal.value) : null,
-        pci: cellPci.value.trim() || null,
-        bands: cellBands.value.trim() || null,
+        lat: gcLat, lon: gcLon,
+        range: Number(cellRangeOverride.value) > 0 ? Number(cellRangeOverride.value) : 2000,
+        samples: "N/A (manual coordinate fallback)", radio,
+        averageSignal: cellSignal.value ? Number(cellSignal.value) : null,
+        pci: cellPci.value.trim() || null, bands: cellBands.value.trim() || null,
         bearing: Number(cellBearing.value) || 0,
         sectorWidth: Number(cellSectorWidth.value) || 120,
-        mcc,
-        mnc,
-        lac,
-        cid,
-        source: "GC Fallback (Signaling LocUp)"
+        mcc, mnc, lac, cid, source: "Manual coordinate fallback"
       };
       usedFallback = true;
     }
   }
 
   cellFindBtn.disabled = false;
-
   if (!loc) {
     cellStatus.className = "cell-status err";
-    cellStatus.textContent = `Not found in OpenCelliD (${sourceNote}). Enter GC Lat/Lon fallback above to plot manually.`;
-    cellResult.classList.remove("show");
+    cellStatus.textContent = `${sourceNote}. Check the cell identifiers or enter valid manual coordinates.`;
     return;
   }
 
   cellStatus.className = "cell-status " + (usedFallback ? "warn" : "ok");
   cellStatus.textContent = usedFallback
-    ? `OpenCelliD miss (${sourceNote}). Plotted via GC fallback. Click SAVE TO DB to cache in Neon.`
-    : `Tower located via ${loc.source}.`;
+    ? `OpenCelliD/local lookup unavailable (${sourceNote}). Plotted using manually entered coordinates; verify before saving.`
+    : `Tower record located via ${loc.source}. Coordinates are approximate.`;
 
   cellResult.classList.add("show");
+  // Use textContent for all provider-supplied values to avoid injecting HTML into the panel.
+  const badge = usedFallback ? "MANUAL FALLBACK" : String(loc.source).toUpperCase();
   cellResult.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <b>CELL TOWER RESULT</b>
-      <span class="badge ${usedFallback ? 'fallback' : ''}">${usedFallback ? 'GC FALLBACK' : 'OPENCELLID'}</span>
+      <b>CELL TOWER RESULT</b><span class="badge ${usedFallback ? 'fallback' : ''}" id="cellResultBadge"></span>
     </div>
     <div class="cell-result-grid">
-      <div>MCC / MNC: <b>${loc.mcc}/${loc.mnc}</b></div>
-      <div>LAC / TAC: <b>${loc.lac}</b></div>
-      <div>CID: <b>${loc.cid}</b></div>
-      <div>Radio: <b>${loc.radio}</b></div>
-      <div>Latitude: <span class="coords">${loc.lat.toFixed(6)}</span></div>
-      <div>Longitude: <span class="coords">${loc.lon.toFixed(6)}</span></div>
-      <div>Range: <b>${loc.range} m</b></div>
-      <div>Samples: <b>${loc.samples}</b></div>
-      <div style="grid-column:1/-1;">Source: <b>${loc.source}</b></div>
-    </div>
-    <span class="meta">Approximate cell-based location. Accuracy depends on tower density and radio type.</span>
-  `;
-
+      <div>MCC / MNC: <b id="crMcc"></b></div><div>LAC / TAC: <b id="crLac"></b></div>
+      <div>CID: <b id="crCid"></b></div><div>Radio: <b id="crRadio"></b></div>
+      <div>Latitude: <span class="coords" id="crLat"></span></div><div>Longitude: <span class="coords" id="crLon"></span></div>
+      <div>Range: <b id="crRange"></b></div><div>Samples: <b id="crSamples"></b></div>
+      <div style="grid-column:1/-1;">Source: <b id="crSource"></b></div>
+    </div><span class="meta">Approximate cell-site location, not a handset/person location. Accuracy varies by source and network.</span>`;
+  const put = (id, value) => { document.getElementById(id).textContent = String(value ?? "N/A"); };
+  put("cellResultBadge", badge); put("crMcc", `${loc.mcc}/${loc.mnc}`); put("crLac", loc.lac);
+  put("crCid", loc.cid); put("crRadio", loc.radio); put("crLat", loc.lat.toFixed(6));
+  put("crLon", loc.lon.toFixed(6)); put("crRange", `${loc.range} m`); put("crSamples", loc.samples); put("crSource", loc.source);
   renderTowerOnCellMap(loc);
 }
-
 cellFindBtn.addEventListener("click", findCellHandler);
 
 cellSaveBtn.addEventListener("click", async () => {
