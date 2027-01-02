@@ -11,26 +11,6 @@ app.use(cors({ origin: '*' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ============================================================
-// SIMPLE IN-MEMORY CACHE (TTL 5 mins) — para hindi bombarded ang OpenCelliD
-// ============================================================
-const lookupCache = new Map();
-const CACHE_TTL = 5 * 60 * 1000;
-
-function cacheGet(key) {
-  const item = lookupCache.get(key);
-  if (!item) return null;
-  if (Date.now() - item.ts > CACHE_TTL) {
-    lookupCache.delete(key);
-    return null;
-  }
-  return item.data;
-}
-
-function cacheSet(key, data) {
-  lookupCache.set(key, { ts: Date.now(), data });
-}
-
-// ============================================================
 // SERVE WEB PANEL
 // ============================================================
 app.get('/', (req, res) => {
@@ -104,7 +84,7 @@ app.get('/api/records', async (req, res) => {
 });
 
 // ============================================================
-// HELPER — OPENCELLID QUERY (with timeout + retry)
+// HELPER — OPENCELLID QUERY
 // ============================================================
 async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
   const radios = new Set();
@@ -139,12 +119,7 @@ async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
 
       const url = `https://opencellid.org/cell/get?${params.toString()}`;
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
-
-        const r = await fetch(url, { headers, signal: controller.signal });
-        clearTimeout(timeout);
-
+        const r = await fetch(url, { headers });
         const text = await r.text();
         let data = null;
         try { data = JSON.parse(text); } catch { data = null; }
@@ -160,7 +135,7 @@ async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
           lastError = 'Cell not found in OpenCelliD';
         }
       } catch (e) {
-        lastError = e.name === 'AbortError' ? 'Request timeout' : e.message;
+        lastError = e.message;
       }
     }
   }
@@ -179,13 +154,7 @@ app.get('/api/cell-lookup', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Missing mcc, mnc, lac, or cid' });
   }
 
-  const cacheKey = `${mcc}|${mnc}|${lac}|${cid}|${radio || ''}`;
-  const cached = cacheGet(cacheKey);
-  if (cached) {
-    return res.json({ ...cached, cached: true });
-  }
-
-  // 1. Check local Neon cell_towers DB first
+  // 1. Check local Neon cell_towers DB first (cached/manual saved towers)
   try {
     const q = await pool.query(
       `SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1`,
@@ -193,7 +162,7 @@ app.get('/api/cell-lookup', async (req, res) => {
     );
     if (q.rows.length > 0) {
       const t = q.rows[0];
-      const result = {
+      return res.json({
         ok: true,
         lat: t.lat,
         lon: t.lon,
@@ -210,9 +179,7 @@ app.get('/api/cell-lookup', async (req, res) => {
         lac: t.lac,
         cellid: t.cid,
         source: t.source || 'Local Cell DB'
-      };
-      cacheSet(cacheKey, result);
-      return res.json(result);
+      });
     }
   } catch (e) {
     console.error('Local cell DB read error:', e.message);
@@ -224,7 +191,7 @@ app.get('/api/cell-lookup', async (req, res) => {
     const result = await queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio);
     if (result.ok) {
       const d = result.data;
-      const final = {
+      return res.json({
         ok: true,
         lat: parseFloat(d.lat),
         lon: parseFloat(d.lon),
@@ -237,9 +204,7 @@ app.get('/api/cell-lookup', async (req, res) => {
         lac: d.lac || lac,
         cellid: d.cellid || cid,
         source: 'OpenCelliD'
-      };
-      cacheSet(cacheKey, final);
-      return res.json(final);
+      });
     }
     ocidError = result.error;
   }
