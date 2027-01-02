@@ -1,5 +1,0 @@
-OPENCELLID_API_KEY=pk.43009ed8bbd98dde211623c7af9f55b7
-DATABASE_URL=postgresql://neondb_owner:npg_drOlFcb0A1PE@ep-sweet-queen-bri5g9pp-pooler.c-6.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-CARTO_API_KEY=cb1_5ziv_1_3d6cb7dadcbf8db1f55f3b86
-PORT=3000
-NODE_ENV=production
