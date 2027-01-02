@@ -60,8 +60,9 @@ async function queryOpenCellId(apiKey, {mcc,mnc,lac,cid,radio}) {
         });
         const body = await response.text();
         let data; try { data = JSON.parse(body); } catch { data = null; }
-        if (!response.ok) { lastError = `OpenCelliD HTTP ${response.status}`; continue; }
+        if (!response.ok) { lastError = data?.error || `OpenCelliD HTTP ${response.status}`; continue; }
         if (!data || typeof data !== 'object') { lastError = 'OpenCelliD returned invalid JSON'; continue; }
+        if (data.error || Number(data.code) > 0) { lastError = data.error || data.message || `OpenCelliD error code ${data.code}`; continue; }
         const lat = Number(data.lat), lon = Number(data.lon);
         if (data.lat != null && data.lon != null && finiteIn(lat,-90,90) && finiteIn(lon,-180,180)) {
           return { ok:true, data, mncUsed:mncTry, radioUsed:radioTry };
@@ -79,7 +80,7 @@ app.get('/api/cell-lookup', async (req, res) => {
   try {
     // Match common zero-padded/unpadded MNC formats in the local cache.
     for (const mncTry of mncCandidates(mnc)) {
-      const q = await pool.query('SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1', [String(mcc),mncTry,String(lac),String(cid)]);
+      const q = await pool.query('SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 AND UPPER(radio)=UPPER($5) ORDER BY created_at DESC LIMIT 1', [String(mcc),mncTry,String(lac),String(cid),String(radio)]);
       if (q.rows.length) {
         const t=q.rows[0];
         return res.json({ok:true,lat:Number(t.lat),lon:Number(t.lon),range:Number(t.range)||2000,samples:t.samples||'N/A',radio:t.radio||radio,averageSignal:t.average_signal,pci:t.pci,bands:t.bands,bearing:t.bearing,sectorWidth:t.sector_width,mcc:t.mcc,mnc:t.mnc,lac:t.lac,cellid:t.cid,source:t.source||'Local Cell DB'});
