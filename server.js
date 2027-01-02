@@ -1,10 +1,13 @@
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
+const axios = require('axios');
+const NodeCache = require('node-cache');
 const pool = require('./db');
 require('dotenv').config();
 
 const app = express();
+const cache = new NodeCache({ stdTTL: 600 }); // Cache results for 10 min
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cors({ origin: '*' }));
@@ -63,7 +66,7 @@ app.post('/api/submit', async (req, res) => {
 
     res.json({ ok: true, id: result.rows[0].id });
   } catch (e) {
-    console.error('Submit error:', e);
+    console.error('[SUBMIT ERROR]', e.message);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -78,18 +81,19 @@ app.get('/api/records', async (req, res) => {
     );
     res.json({ ok: true, records: rows });
   } catch (e) {
-    console.error('Records error:', e);
+    console.error('[RECORDS ERROR]', e.message);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
 
 // ============================================================
-// HELPER — OPENCELLID QUERY
+// HELPER — OPENCELLID QUERY WITH RETRY
 // ============================================================
 async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
-  const radios = new Set();
-  if (radio) radios.add(String(radio).toLowerCase());
-  ['gsm', 'lte', 'umts', 'nr'].forEach(r => radios.add(r));
+  const radios = ['gsm', 'lte', 'umts', 'nr'];
+  if (radio && !radios.includes(String(radio).toLowerCase())) {
+    radios.unshift(String(radio).toLowerCase());
+  }
 
   const mncVariants = new Set([String(mnc)]);
   if (String(mnc).startsWith('0') && String(mnc).length > 1) {
@@ -97,11 +101,6 @@ async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
   } else if (String(mnc).length === 1) {
     mncVariants.add('0' + String(mnc));
   }
-
-  const headers = {
-    'User-Agent': 'Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-    'Accept': 'application/json, text/plain, */*'
-  };
 
   let lastError = null;
 
@@ -118,24 +117,36 @@ async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
       });
 
       const url = `https://opencellid.org/cell/get?${params.toString()}`;
+
       try {
-        const r = await fetch(url, { headers });
-        const text = await r.text();
-        let data = null;
-        try { data = JSON.parse(text); } catch { data = null; }
+        const response = await axios.get(url, {
+          timeout: 8000,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+            'Accept': 'application/json'
+          }
+        });
+
+        const data = response.data;
 
         if (data && data.lat && data.lon) {
-          return { ok: true, data, mncUsed: mncTry, radioUsed: rad };
+          return {
+            ok: true,
+            data,
+            mncUsed: mncTry,
+            radioUsed: rad
+          };
         }
+
         if (data && (data.error || data.message)) {
           lastError = data.error || data.message;
-        } else if (!r.ok) {
-          lastError = `HTTP ${r.status}: ${text.slice(0, 120)}`;
+        } else if (!response.ok) {
+          lastError = `HTTP ${response.status}`;
         } else {
           lastError = 'Cell not found in OpenCelliD';
         }
       } catch (e) {
-        lastError = e.message;
+        lastError = e.code === 'ECONNABORTED' ? 'Timeout' : e.message;
       }
     }
   }
@@ -144,7 +155,7 @@ async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
 }
 
 // ============================================================
-// API — CELL TOWER LOOKUP (OPENCELLID + LOCAL DB FALLBACK)
+// API — CELL TOWER LOOKUP (CACHE → LOCAL DB → OPENCELLID)
 // ============================================================
 app.get('/api/cell-lookup', async (req, res) => {
   const { mcc, mnc, lac, cid, radio } = req.query;
@@ -154,7 +165,24 @@ app.get('/api/cell-lookup', async (req, res) => {
     return res.status(400).json({ ok: false, error: 'Missing mcc, mnc, lac, or cid' });
   }
 
-  // 1. Check local Neon cell_towers DB first (cached/manual saved towers)
+  // Validate API key exists
+  if (!apiKey || apiKey.trim() === '') {
+    return res.json({
+      ok: false,
+      notFound: true,
+      error: 'OPENCELLID_API_KEY not configured in .env',
+      hint: 'Add your OpenCelliD API key to the .env file on the server.'
+    });
+  }
+
+  // 0. Check cache first
+  const cacheKey = `${mcc}:${mnc}:${lac}:${cid}`;
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    return res.json({ ...cached, source: 'Cache' });
+  }
+
+  // 1. Check local Neon cell_towers DB
   try {
     const q = await pool.query(
       `SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1`,
@@ -162,7 +190,7 @@ app.get('/api/cell-lookup', async (req, res) => {
     );
     if (q.rows.length > 0) {
       const t = q.rows[0];
-      return res.json({
+      const result = {
         ok: true,
         lat: t.lat,
         lon: t.lon,
@@ -178,20 +206,22 @@ app.get('/api/cell-lookup', async (req, res) => {
         mnc: t.mnc,
         lac: t.lac,
         cellid: t.cid,
-        source: t.source || 'Local Cell DB'
-      });
+        source: 'Local Cell DB'
+      };
+      cache.set(cacheKey, result);
+      return res.json(result);
     }
   } catch (e) {
-    console.error('Local cell DB read error:', e.message);
+    console.error('[LOCAL DB READ ERROR]', e.message);
   }
 
-  // 2. Query OpenCelliD if API key exists
-  let ocidError = 'OPENCELLID_API_KEY not configured';
-  if (apiKey) {
+  // 2. Query OpenCelliD with retry
+  try {
     const result = await queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio);
+
     if (result.ok) {
       const d = result.data;
-      return res.json({
+      const lookupResult = {
         ok: true,
         lat: parseFloat(d.lat),
         lon: parseFloat(d.lon),
@@ -204,17 +234,26 @@ app.get('/api/cell-lookup', async (req, res) => {
         lac: d.lac || lac,
         cellid: d.cellid || cid,
         source: 'OpenCelliD'
-      });
+      };
+      cache.set(cacheKey, lookupResult);
+      return res.json(lookupResult);
     }
-    ocidError = result.error;
-  }
 
-  return res.json({
-    ok: false,
-    notFound: true,
-    error: ocidError,
-    hint: 'Cell not in OpenCelliD public DB. Enter GC coordinates from signaling/LocUp and save to local DB.'
-  });
+    return res.json({
+      ok: false,
+      notFound: true,
+      error: result.error,
+      hint: 'Cell not in OpenCelliD public DB. Enter GC coordinates from signaling/LocUp and save to local DB.'
+    });
+  } catch (e) {
+    console.error('[OPENCELLID ERROR]', e.message);
+    return res.json({
+      ok: false,
+      notFound: true,
+      error: 'OpenCelliD request failed: ' + e.message,
+      hint: 'Check your internet connection and API key validity.'
+    });
+  }
 });
 
 // ============================================================
@@ -263,9 +302,12 @@ app.post('/api/cell-save', async (req, res) => {
       source || 'Manual GC'
     ]);
 
+    // Invalidate cache for this tower
+    cache.del(`${mcc}:${mnc}:${lac}:${cid}`);
+
     res.json({ ok: true, tower: q.rows[0] });
   } catch (e) {
-    console.error('Cell save error:', e);
+    console.error('[CELL SAVE ERROR]', e.message);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -276,4 +318,4 @@ app.post('/api/cell-save', async (req, res) => {
 app.get('/health', (req, res) => res.json({ ok: true }));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('[SERVER] Listening on ' + PORT));
+app.listen(PORT, () => console.log(`[SERVER] Listening on port ${PORT}`));
