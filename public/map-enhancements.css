@@ -1,0 +1,34 @@
+/* GHOST PANEL additive map enhancement layer — existing styles remain intact. */
+.cell-map-box{isolation:isolate;box-shadow:0 0 0 1px rgba(101,255,154,.12),0 12px 32px rgba(0,0,0,.35),0 0 24px rgba(101,255,154,.08)}
+.cell-map-wrap{min-height:360px;background:#08150d}
+#cellMap{height:clamp(360px,58vh,680px);min-height:360px;touch-action:pan-x pan-y;background:#09150d;cursor:grab}
+#cellMap:active{cursor:grabbing}
+#cellMap .leaflet-tile{filter:saturate(.92) contrast(1.04)}
+#cellMap .leaflet-control-zoom a,.cell-map-layer-control .leaflet-control-layers-toggle{background:#04170d!important;color:#65ff9a!important;border:1px solid #39865b!important}
+#cellMap .leaflet-control-layers{background:rgba(2,10,5,.94);color:#cfe9d9;border:1px solid #39865b;border-radius:5px;box-shadow:0 0 14px rgba(101,255,154,.18)}
+#cellMap .leaflet-control-layers-separator{border-top-color:rgba(101,255,154,.22)}
+#cellMap .leaflet-control-layers label{font:11px 'Share Tech Mono',monospace;color:#cfe9d9}
+#cellMap .leaflet-control-attribution{max-width:78%;line-height:1.35}
+.ghost-map-status{position:absolute;left:8px;bottom:9px;z-index:650;max-width:calc(100% - 64px);padding:5px 8px;border:1px solid rgba(101,255,154,.5);border-radius:4px;background:rgba(2,10,5,.9);color:#a8e9bd;font:9px 'Share Tech Mono',monospace;pointer-events:none;backdrop-filter:blur(5px)}
+.ghost-map-status.is-error{border-color:#ffd166;color:#ffd166}
+.ghost-map-fullscreen{width:34px;height:34px;margin-bottom:6px;border:1px solid #65ff9a;border-radius:4px;background:rgba(2,10,5,.92);color:#65ff9a;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 12px rgba(101,255,154,.18)}
+.ghost-map-fullscreen:hover{background:#65ff9a;color:#041009}
+.ghost-map-fullscreen svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cell-map-wrap:fullscreen{width:100vw;height:100vh;background:#020503;padding:12px;display:flex;flex-direction:column}
+.cell-map-wrap:fullscreen #cellMap{height:auto;min-height:0;flex:1}
+.cell-map-wrap:fullscreen .map-hud{top:16px;left:16px;right:16px}
+.cell-map-wrap:fullscreen .map-ctrl-stack{right:16px;bottom:16px}
+.ghost-tower-marker{width:42px;height:48px;display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 8px rgba(101,255,154,.75))}
+.ghost-tower-marker .tower-core{width:38px;height:38px;display:grid;place-items:center;border:1.5px solid #65ff9a;border-radius:11px;background:linear-gradient(145deg,rgba(3,22,11,.98),rgba(1,8,4,.98));box-shadow:inset 0 0 12px rgba(101,255,154,.12),0 0 16px rgba(101,255,154,.28)}
+.ghost-tower-marker svg{width:25px;height:25px;fill:none;stroke:#8affb0;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.ghost-tower-marker:after{content:"";position:absolute;bottom:0;left:50%;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:#041009;border-right:1px solid #65ff9a;border-bottom:1px solid #65ff9a}
+.ghost-tower-tooltip{background:rgba(2,10,5,.95)!important;border:1px solid #65ff9a!important;color:#bfffd4!important;font:9px 'Share Tech Mono',monospace!important;box-shadow:0 0 14px rgba(101,255,154,.22)!important;padding:5px 7px!important;border-radius:4px!important}
+.ghost-tower-tooltip:before{border-top-color:#65ff9a!important}
+.ghost-map-popup{min-width:190px;color:#d9f5e4;font:11px 'Share Tech Mono',monospace;line-height:1.6}
+.ghost-map-popup strong{display:block;color:#65ff9a;font:11px Orbitron,sans-serif;letter-spacing:.8px;margin-bottom:5px}
+.ghost-map-popup .popup-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted rgba(101,255,154,.16);padding:2px 0}
+.ghost-map-popup .popup-row span:first-child{color:#83a993}
+.ghost-map-popup .popup-source{color:#65ff9a;margin-top:6px;font-size:9px;overflow-wrap:anywhere}
+.ghost-coordinate-note{margin:5px 1px 0;color:#9bb9a5;font:9px 'Share Tech Mono',monospace;line-height:1.5}
+.ghost-coordinate-note strong{color:#ffd166}
+@media(max-width:520px){#cellMap{height:54vh;min-height:340px}.ghost-map-status{font-size:8px;max-width:calc(100% - 56px)}.cell-map-wrap:fullscreen{padding:5px}}
