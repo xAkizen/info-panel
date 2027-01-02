@@ -1,168 +1,124 @@
+'use strict';
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
-const axios = require('axios'); // Better fetch with timeout
-const NodeCache = require('node-cache'); // For caching cell lookups
 const pool = require('./db');
 require('dotenv').config();
 
 const app = express();
-const cache = new NodeCache({ stdTTL: 600 }); // Cache results for 10 mins
-
+app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
-app.use(cors({ origin: '*' }));
+// Keep the existing cross-origin behavior for the existing grabber integration.
+app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(x => x.trim()) : '*' }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-// SERVE WEB PANEL
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-// API — RECEIVE FROM GRABBER (ORIGINAL LOGIC KEPT)
+const SUBMISSION_COLUMNS = [
+  'ip','ipv6','city','region','country','continent','lat','lon','gps_accuracy','accuracy_class','location_source','exact_address',
+  'timezone','currency','languages','calling','postal','asn','isp','vpn','hosting','tor','map','os','os_version','device_type',
+  'device_brand','device_model','device_full_name','model_source','platform','platform_version','cpu_arch','cpu_bitness','cpu_source',
+  'cpu_cores','device_memory','screen','color_depth','pixel_depth','viewport','dpr','max_touch','battery','charging','storage_avail',
+  'webgl','device_motion','device_orientation','device_id','browser_name','browser_version','user_agent','browser_language',
+  'browser_languages','cookies','java','pdf','vendor','dnt','webrtc','canvas_fp','audio_fp','fonts','plugins','mime_types','online',
+  'network_type','download_speed','rtt','connection_type','data_saver','est_bandwidth','max_bandwidth','network_provider',
+  'system_time','tz_offset','page_url','referrer','page_title','history_len','protocol','hostname','port','hash','search_params',
+  'page_load','dns','tcp','ssl','total_load','logical_cores','hw_memory','hw_touch','vibration','bluetooth','usb','gamepad',
+  'gpu_info','audio_context','media_devices','local_storage','session_storage','indexed_db','cache_api','quota','web_sql',
+  'https','mixed_content','csp','referrer_policy','permissions','credential_api'
+];
 app.post('/api/submit', async (req, res) => {
   try {
-    const d = req.body || {};
-    if (!d || Object.keys(d).length === 0) return res.status(400).json({ ok: false, error: 'Empty payload' });
-
-    const cols = [
-      'ip','ipv6','city','region','country','continent','lat','lon',
-      'gps_accuracy','accuracy_class','location_source','exact_address',
-      'timezone','currency','languages','calling','postal','asn','isp',
-      'vpn','hosting','tor','map',
-      'os','os_version','device_type','device_brand','device_model',
-      'device_full_name','model_source','platform','platform_version',
-      'cpu_arch','cpu_bitness','cpu_source','cpu_cores','device_memory',
-      'screen','color_depth','pixel_depth','viewport','dpr','max_touch',
-      'battery','charging','storage_avail','webgl',
-      'device_motion','device_orientation','device_id',
-      'browser_name','browser_version','user_agent','browser_language',
-      'browser_languages','cookies','java','pdf','vendor','dnt',
-      'webrtc','canvas_fp','audio_fp','fonts','plugins','mime_types','online',
-      'network_type','download_speed','rtt','connection_type',
-      'data_saver','est_bandwidth','max_bandwidth','network_provider',
-      'system_time','tz_offset','page_url','referrer','page_title',
-      'history_len','protocol','hostname','port','hash','search_params',
-      'page_load','dns','tcp','ssl','total_load',
-      'logical_cores','hw_memory','hw_touch','vibration',
-      'bluetooth','usb','gamepad','gpu_info','audio_context','media_devices',
-      'local_storage','session_storage','indexed_db','cache_api',
-      'quota','web_sql',
-      'https','mixed_content','csp','referrer_policy','permissions','credential_api'
-    ];
-
-    const placeholders = cols.map((_, i) => '$' + (i + 1)).join(',');
-    const values = cols.map(c => d[c] ?? 'Unknown');
-
-    const result = await pool.query(
-      `INSERT INTO submissions (${cols.join(',')}) VALUES (${placeholders}) RETURNING id`,
-      values
-    );
-    res.json({ ok: true, id: result.rows[0].id });
-  } catch (e) {
-    console.error('[SUBMIT ERROR]', e.message);
-    res.status(500).json({ ok: false, error: e.message });
-  }
+    const d = req.body;
+    if (!d || typeof d !== 'object' || Array.isArray(d) || !Object.keys(d).length) return res.status(400).json({ ok:false, error:'Empty or invalid payload' });
+    const placeholders = SUBMISSION_COLUMNS.map((_, i) => `$${i+1}`).join(',');
+    const values = SUBMISSION_COLUMNS.map(c => d[c] == null ? 'Unknown' : String(d[c]).slice(0, 20000));
+    const result = await pool.query(`INSERT INTO submissions (${SUBMISSION_COLUMNS.join(',')}) VALUES (${placeholders}) RETURNING id`, values);
+    res.json({ ok:true, id:result.rows[0].id });
+  } catch (e) { console.error('[API] submit:', e.message); res.status(500).json({ ok:false, error:'Database insert failed' }); }
 });
-
-// API — GET RECORDS
 app.get('/api/records', async (req, res) => {
-  try {
-    const { rows } = await pool.query('SELECT * FROM submissions ORDER BY created_at DESC LIMIT 200');
-    res.json({ ok: true, records: rows });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
+  try { const { rows } = await pool.query('SELECT * FROM submissions ORDER BY created_at DESC LIMIT 200'); res.json({ ok:true, records:rows }); }
+  catch (e) { console.error('[API] records:', e.message); res.status(500).json({ ok:false, error:'Unable to load records' }); }
 });
 
-// HELPER — OPENCELLID QUERY WITH RETRY & TIMEOUT
-async function queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio) {
-  const radios = ['gsm', 'lte', 'umts', 'nr'];
-  if (radio && !radios.includes(String(radio).toLowerCase())) radios.unshift(String(radio).toLowerCase());
-
-  const mncVariants = new Set([String(mnc)]);
-  if (String(mnc).startsWith('0') && String(mnc).length > 1) mncVariants.add(String(Number(mnc)));
-  else if (String(mnc).length === 1) mncVariants.add('0' + String(mnc));
-
-  let lastError = null;
-
-  for (const mncTry of mncVariants) {
-    for (const rad of radios) {
-      const params = new URLSearchParams({ key: apiKey, mcc: String(mcc), mnc: mncTry, lac: String(lac), cellid: String(cid), radio: rad, format: 'json' });
-      const url = `https://opencellid.org/cell/get?${params.toString()}`;
-      
+const digits = value => /^\d+$/.test(String(value ?? ''));
+const finiteIn = (value, min, max) => Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max;
+const mncCandidates = value => [...new Set([String(value), String(value).padStart(2, '0'), String(Number(value))])];
+const radioCandidates = value => {
+  const map = { GSM:'gsm', UMTS:'umts', WCDMA:'umts', LTE:'lte', NR:'nr', '5G':'nr', '4G':'lte', '3G':'umts', '2G':'gsm' };
+  const requested = map[String(value || 'GSM').toUpperCase()] || String(value || 'gsm').toLowerCase();
+  return [...new Set([requested])];
+};
+async function queryOpenCellId(apiKey, {mcc,mnc,lac,cid,radio}) {
+  let lastError = 'Cell not found in OpenCelliD';
+  for (const mncTry of mncCandidates(mnc)) {
+    for (const radioTry of radioCandidates(radio)) {
+      const params = new URLSearchParams({ key:apiKey, mcc:String(mcc), mnc:mncTry, lac:String(lac), cellid:String(cid), radio:radioTry, format:'json' });
       try {
-        const response = await axios.get(url, { timeout: 8000, headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 12; Mobile)', 'Accept': 'application/json' } });
-        const data = response.data;
-        if (data && data.lat && data.lon) return { ok: true, data, mncUsed: mncTry, radioUsed: rad };
-        if (data && (data.error || data.message)) lastError = data.error || data.message;
-        else lastError = 'Cell not found';
-      } catch (e) {
-        lastError = e.code === 'ECONNABORTED' ? 'Timeout' : e.message;
+        const response = await fetch(`https://opencellid.org/cell/get?${params}`, {
+          headers:{ Accept:'application/json' }, signal:AbortSignal.timeout(10000)
+        });
+        const body = await response.text();
+        let data; try { data = JSON.parse(body); } catch { data = null; }
+        if (!response.ok) { lastError = `OpenCelliD HTTP ${response.status}`; continue; }
+        if (!data || typeof data !== 'object') { lastError = 'OpenCelliD returned invalid JSON'; continue; }
+        const lat = Number(data.lat), lon = Number(data.lon);
+        if (data.lat != null && data.lon != null && finiteIn(lat,-90,90) && finiteIn(lon,-180,180)) {
+          return { ok:true, data, mncUsed:mncTry, radioUsed:radioTry };
+        }
+        lastError = data.error || data.message || 'Cell not found in OpenCelliD';
+      } catch (e) { lastError = e.name === 'TimeoutError' || e.name === 'AbortError' ? 'OpenCelliD request timed out' : e.message; }
+    }
+  }
+  return { ok:false, error:lastError };
+}
+app.get('/api/cell-lookup', async (req, res) => {
+  const {mcc,mnc,lac,cid,radio='GSM'} = req.query;
+  if (![mcc,mnc,lac,cid].every(digits)) return res.status(400).json({ok:false,error:'MCC, MNC, LAC and CID must be numeric digits'});
+  if (String(mcc).length > 3 || String(mnc).length > 3 || String(lac).length > 10 || String(cid).length > 12) return res.status(400).json({ok:false,error:'Cell identifier length is invalid'});
+  try {
+    // Match common zero-padded/unpadded MNC formats in the local cache.
+    for (const mncTry of mncCandidates(mnc)) {
+      const q = await pool.query('SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1', [String(mcc),mncTry,String(lac),String(cid)]);
+      if (q.rows.length) {
+        const t=q.rows[0];
+        return res.json({ok:true,lat:Number(t.lat),lon:Number(t.lon),range:Number(t.range)||2000,samples:t.samples||'N/A',radio:t.radio||radio,averageSignal:t.average_signal,pci:t.pci,bands:t.bands,bearing:t.bearing,sectorWidth:t.sector_width,mcc:t.mcc,mnc:t.mnc,lac:t.lac,cellid:t.cid,source:t.source||'Local Cell DB'});
       }
     }
-  }
-  return { ok: false, error: lastError || 'Not found' };
-}
+  } catch(e) { console.error('[CELL] local lookup:',e.message); return res.status(503).json({ok:false,error:'Local cell database is temporarily unavailable'}); }
 
-// API — CELL TOWER LOOKUP (CACHE → DB → API)
-app.get('/api/cell-lookup', async (req, res) => {
-  const { mcc, mnc, lac, cid, radio } = req.query;
   const apiKey = process.env.OPENCELLID_API_KEY;
-
-  if (!mcc || !mnc || !lac || !cid) return res.status(400).json({ ok: false, error: 'Missing params' });
-  if (!apiKey) return res.json({ ok: false, notFound: true, error: 'API Key missing on server', hint: 'Configure .env' });
-
-  const cacheKey = `${mcc}:${mnc}:${lac}:${cid}`;
-  
-  // 1. Check Cache
-  const cached = cache.get(cacheKey);
-  if (cached) return res.json({ ...cached, source: 'Cache' });
-
-  // 2. Check Local DB
-  try {
-    const q = await pool.query(`SELECT * FROM cell_towers WHERE mcc=$1 AND mnc=$2 AND lac=$3 AND cid=$4 LIMIT 1`, [String(mcc), String(mnc), String(lac), String(cid)]);
-    if (q.rows.length > 0) {
-      const t = q.rows[0];
-      const result = { ok: true, lat: t.lat, lon: t.lon, range: t.range, samples: t.samples||'N/A', radio: t.radio||radio||'GSM', averageSignal: t.average_signal, pci: t.pci, bands: t.bands, bearing: t.bearing, sectorWidth: t.sector_width, mcc: t.mcc, mnc: t.mnc, lac: t.lac, cellid: t.cid, source: 'Local DB' };
-      cache.set(cacheKey, result);
-      return res.json(result);
-    }
-  } catch (e) { console.error('[DB READ ERR]', e.message); }
-
-  // 3. Query OpenCelliD
-  try {
-    const result = await queryOpenCellId(apiKey, mcc, mnc, lac, cid, radio);
-    if (result.ok) {
-      const d = result.data;
-      const lookupResult = { ok: true, lat: parseFloat(d.lat), lon: parseFloat(d.lon), range: d.range?parseFloat(d.range):2000, samples: d.samples??'N/A', radio: (d.radio||result.radioUsed||radio||'GSM').toUpperCase(), averageSignal: d.averageSignal??null, mcc: d.mcc||mcc, mnc: d.mnc||mnc, lac: d.lac||lac, cellid: d.cellid||cid, source: 'OpenCelliD' };
-      cache.set(cacheKey, lookupResult);
-      return res.json(lookupResult);
-    }
-    return res.json({ ok: false, notFound: true, error: result.error, hint: 'Use GC Fallback' });
-  } catch (e) {
-    return res.json({ ok: false, notFound: true, error: 'API Request Failed: '+e.message });
-  }
+  if (!apiKey) return res.json({ok:false,notFound:true,error:'OpenCelliD API key is not configured',hint:'Set OPENCELLID_API_KEY in the server environment. Manual coordinates remain available.'});
+  const result = await queryOpenCellId(apiKey,{mcc,mnc,lac,cid,radio});
+  if (!result.ok) return res.json({ok:false,notFound:true,error:result.error,hint:'The cell may be absent from OpenCelliD. You can enter verified manual tower coordinates.'});
+  const d=result.data;
+  return res.json({ok:true,lat:Number(d.lat),lon:Number(d.lon),range:Number(d.range)||2000,samples:d.samples??'N/A',radio:String(d.radio||result.radioUsed||radio).toUpperCase(),averageSignal:d.averageSignal??null,mcc:d.mcc||mcc,mnc:d.mnc||result.mncUsed,lac:d.lac||lac,cellid:d.cellid||cid,source:'OpenCelliD'});
 });
-
-// API — SAVE CELL TOWER
-app.post('/api/cell-save', async (req, res) => {
+app.post('/api/cell-save', async (req,res) => {
   try {
-    const { mcc, mnc, lac, cid, radio, lat, lon, range, samples, averageSignal, pci, bands, bearing, sectorWidth, source } = req.body || {};
-    if (!mcc || !mnc || !lac || !cid || lat==null || lon==null) return res.status(400).json({ ok: false, error: 'Missing fields' });
-
-    const q = await pool.query(`
-      INSERT INTO cell_towers (mcc,mnc,lac,cid,radio,lat,lon,range,samples,average_signal,pci,bands,bearing,sector_width,source)
+    const d=req.body||{};
+    const {mcc,mnc,lac,cid,radio='GSM',lat,lon}=d;
+    if (![mcc,mnc,lac,cid].every(digits)) return res.status(400).json({ok:false,error:'MCC, MNC, LAC and CID must be numeric digits'});
+    if (!finiteIn(lat,-90,90) || !finiteIn(lon,-180,180)) return res.status(400).json({ok:false,error:'Latitude/longitude are invalid'});
+    const range = d.range == null || d.range === '' ? 2000 : Number(d.range);
+    const bearing = d.bearing == null || d.bearing === '' ? 0 : Number(d.bearing);
+    const sectorWidth = d.sectorWidth == null || d.sectorWidth === '' ? 120 : Number(d.sectorWidth);
+    const averageSignal = d.averageSignal == null || d.averageSignal === '' ? null : Number(d.averageSignal);
+    if (!finiteIn(range,1,100000) || !finiteIn(bearing,0,360) || !finiteIn(sectorWidth,1,360) || (averageSignal !== null && !finiteIn(averageSignal,-200,100))) return res.status(400).json({ok:false,error:'Range, bearing, sector width or signal value is out of bounds'});
+    const q=await pool.query(`INSERT INTO cell_towers (mcc,mnc,lac,cid,radio,lat,lon,range,samples,average_signal,pci,bands,bearing,sector_width,source)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-      ON CONFLICT (mcc,mnc,lac,cid) DO UPDATE SET radio=EXCLUDED.radio,lat=EXCLUDED.lat,lon=EXCLUDED.lon,range=EXCLUDED.range,samples=EXCLUDED.samples,average_signal=EXCLUDED.average_signal,pci=EXCLUDED.pci,bands=EXCLUDED.bands,bearing=EXCLUDED.bearing,sector_width=EXCLUDED.sector_width,source=EXCLUDED.source
-      RETURNING *`, [String(mcc),String(mnc),String(lac),String(cid),radio||'GSM',parseFloat(lat),parseFloat(lon),range?parseFloat(range):2000,samples||'N/A',averageSignal?parseFloat(averageSignal):null,pci||null,bands||null,bearing?parseFloat(bearing):0,sectorWidth?parseFloat(sectorWidth):120,source||'Manual']);
-    
-    cache.del(`${mcc}:${mnc}:${lac}:${cid}`); // Invalidate cache on save
-    res.json({ ok: true, tower: q.rows[0] });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
+      ON CONFLICT (mcc,mnc,lac,cid) DO UPDATE SET radio=EXCLUDED.radio,lat=EXCLUDED.lat,lon=EXCLUDED.lon,range=EXCLUDED.range,samples=EXCLUDED.samples,average_signal=EXCLUDED.average_signal,pci=EXCLUDED.pci,bands=EXCLUDED.bands,bearing=EXCLUDED.bearing,sector_width=EXCLUDED.sector_width,source=EXCLUDED.source RETURNING *`,
+      [String(mcc),String(mnc),String(lac),String(cid),String(radio).slice(0,16),Number(lat),Number(lon),range,String(d.samples??'N/A').slice(0,100),averageSignal,d.pci?String(d.pci).slice(0,30):null,d.bands?String(d.bands).slice(0,100):null,bearing,sectorWidth,String(d.source||'Manual coordinates').slice(0,100)]);
+    res.json({ok:true,tower:q.rows[0]});
+  } catch(e) { console.error('[CELL] save:',e.message); res.status(500).json({ok:false,error:'Unable to save cell tower'}); }
+});
+app.get('/health', async (req,res) => {
+  try { await pool.query('SELECT 1'); res.json({ok:true,database:'connected'}); }
+  catch { res.status(503).json({ok:false,database:'unavailable'}); }
 });
 
-app.get('/health', (req, res) => res.json({ ok: true }));
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`[SERVER] Port ${PORT}`));
+const PORT=Number(process.env.PORT)||3000;
+(async()=>{
+  try { await pool.initPromise; app.listen(PORT,()=>console.log(`[SERVER] Listening on ${PORT}`)); }
+  catch(e) { console.error('[SERVER] Startup failed:',e.message); process.exit(1); }
+})();
