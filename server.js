@@ -1,9 +1,13 @@
+
 'use strict';
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const pool = require('./db');
 require('dotenv').config();
+
+// CARTO API configuration
+const CARTO_API_KEY = process.env.CARTO_API_KEY || '';
 
 const app = express();
 app.disable('x-powered-by');
